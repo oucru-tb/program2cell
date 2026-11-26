@@ -1,12 +1,17 @@
 # program2cell and its PALM model, explained simply
 
-*What the method does, how it works, and what the evidence says (status 2026-11-04, method freeze v2).
+*What the method does, how it works, and what the evidence says (status 2026-11-26, method freeze v5).
 Plain words first, then the precise version, then where the simple story breaks down. The formal
-definitions are in `method_spec.md` and `model_dag.md`; this file is the explanation.*
+definitions are in `method_spec.md` and `model_dag.md`; this file is the explanation. The held-out numbers
+are in `heldout_v5_results.md`.*
 
 **Names.** **program2cell** is the tool (the package, formerly palm-bulk). **PALM** is the Bayesian model at
 its core, which estimates each sample's cell mix. The per-cell-type changes come from calibrated steps built
 around that model (section 4).
+
+**What changed in v5.** v5 gives the same estimates as v2; only one kind of 90% range is narrower, and it is
+still checked against a known answer (stage D, section 4). It passed its pre-registered held-out test on
+2026-11-17 and is the package default (`estimator="v5"`).
 
 ---
 
@@ -23,8 +28,8 @@ counts plus a single-cell atlas:
 
 1. **How much of each fruit:** cell-type fractions per sample.
 2. **How each fruit changed:** for each cell type and known gene program (PROGENy pathways such as
-   interferon, TNF-α/NF-κB, hypoxia), the change between groups (TB vs healthy, treated vs control), with a
-   90% range.
+   interferon, TNF-α/NF-κB, hypoxia, or curated Reactome sets), the change between groups (TB vs healthy,
+   treated vs control), with a 90% range.
 3. **Who is responsible:** each cell type's share of the bulk change, split into "more cells" and "cells
    changed".
 4. **How sure, and what this design can resolve:** every answer has an interval that was checked against
@@ -46,12 +51,15 @@ two consequences:
 - merge activation-state clusters ("IFN-stimulated monocytes") into their parent type. Otherwise a cell that
   switches a program on is counted as *more cells of another type* instead of *cells changed*.
 
+The reference must come from a comparable platform. A single-cell RNA-seq reference works for RNA-seq bulk;
+on microarray whole blood it does not (section 8, Berry re-analysis).
+
 ### 2.2 What a program does: `G`
 
-A program is a list of genes with weights (`G[p, g]`, from PROGENy). A positive weight means "goes up when
-the program is on", a negative one "goes down", and the size says how strongly. PROGENy's weights are
-continuous; each program is rescaled so its median |weight| is 1, which keeps `delta` on a comparable scale.
-The same weights are used in every cell type.
+A program is a list of genes with weights (`G[p, g]`). With PROGENy, a positive weight means "goes up when
+the program is on", a negative one "goes down", and the size says how strongly; each program is rescaled so
+its median |weight| is 1, which keeps `delta` on a comparable scale. Curated sets (Reactome) have weight 1
+for every member gene. The same weights are used in every cell type.
 
 ### 2.3 How active a program is: `delta`
 
@@ -74,7 +82,7 @@ negative binomial noise, with one dispersion per gene.
 
 **Where it breaks:** RNA content is the mean UMIs per cell in the atlas. That mixes true RNA content with
 capture efficiency (worst for neutrophils), carries no uncertainty, and is the same in TB and healthy. If
-activated cells make more RNA, that can only show up as "more cells". Blood counts would fix this (v3 plan).
+activated cells make more RNA, that can only show up as "more cells". Blood counts would fix this.
 
 ---
 
@@ -91,11 +99,10 @@ the fractions.
 The reported value, written `β̂` where the difference matters, comes from stage D (section 4), which is
 checked against a known answer.
 
-**Known covariates** (age, sex, site, batch, HIV status) enter both the model and the unmixing, so a
-difference in them is not read as disease. Paired designs (the same patient twice) and weighting for
-non-randomised groups (IPW / AIPW) are supported. Disease does not have to be yes/no: an ordered or continuous
-measure goes through the path of section 6; an ordered TB axis (uninfected, latent, active, on treatment) is
-in the v3 plan.
+**Known covariates** (age, sex, site, batch, HIV status) enter the unmixing, so a difference in them is not
+read as disease. With covariates, the effect step uses regression weights (OLS) instead of a plain difference
+of means. Paired designs (the same patient twice) and weighting for non-randomised groups (IPW / AIPW) are
+supported. A continuous measure instead of two groups goes through section 6.
 
 ---
 
@@ -103,31 +110,41 @@ in the v3 plan.
 
 The first version of this method (October 2026) read everything off one Bayesian model. Benchmarks with a
 known answer showed that its per-cell effects were biased and its intervals too narrow when cell types
-spill into each other. The frozen method keeps the model for what it does well, the cell mix, and computes
-the per-cell changes with steps that are checked against a known answer.
+spill into each other. Making that one model more cautious does not fix it: tempering its likelihood (the
+PALM-uni test U0, 2026-11-25) left its own 90% ranges covering the truth only 55–59% of the time at every
+setting. So the frozen method keeps the model for what it does well, the cell mix, and computes the per-cell
+changes with separate steps that are checked against a known answer. In statistics this is a **cut model**:
+the cell mix flows forward into the effect step, but the effect step does not feed back into the cell mix
+(`methods_cut_model.md`).
 
 ### Stage 0 (optional, real bulk): platform correction
 
 Bulk and single-cell protocols capture genes differently: a gene can look twice as high in bulk for purely
-technical reasons. `correct_platform` estimates one offset per gene from the study's own bulk and removes it.
-One offset for all patients, so a disease difference is not absorbed.
+technical reasons. `correct_platform` estimates one offset per gene and removes it. One offset for all
+patients, so a disease difference is not absorbed. Offsets can come from the study itself (self offsets),
+from paired bulk and single-cell samples, or be anchored on a healthy group of known composition.
 
 **Where it breaks:** the study's *average* composition cannot be identified from the bulk alone, so fraction
-accuracy stays limited on real bulk. In a TB-only cohort, an offset estimated from TB samples could absorb a
-signal shared by every patient.
+accuracy stays limited on real bulk. On COMBAT, raw real bulk loses the cell-type attribution (r 0.05 with the
+truth); a platform offset restores much of it (r 0.25–0.43).
 
 ### Stage A: the cell mix (the PALM model)
 
 PALM is a Bayesian model of the whole smoothie (sections 2–3). It is fitted in two steps: each sample is
 summarised around its best fit, then NUTS samples the population-level parameters. It returns 50 plausible
 cell mixes per patient (posterior draws), so the uncertainty about the mix is carried forward. PALM-lite is a
-fast approximation for large studies.
+fast approximation (multinomial EM) for large studies.
+
+On held-out data the full PALM fit gave the most accurate fractions on 11 of 13 datasets (for example Kang:
+error 0.020 vs 0.053 for InstaPrism; Parse: about 40% lower error than InstaPrism). PALM's own fraction ranges
+are too narrow (90% ranges cover 44–75%), so fraction uncertainty is not a claim of the method. The effect
+ranges stay honest regardless, because stages C and D measure the error that wrong fractions cause.
 
 ### Stage B: split each patient's reads between cell types (reallocation)
 
 Each gene's reads are shared out between cell types in proportion to fraction × reference profile, and each
-type's share is scored on the `delta` scale (`estimate_delta`). This is the first step of
-BayesPrism/InstaPrism with a fixed reference.
+type's share is scored on the `delta` scale. This is the first step of BayesPrism/InstaPrism with a fixed
+reference.
 
 **Where it breaks, and why the next two stages exist:** the split uses the *unchanged* profiles. So a cell
 type that switched a program on keeps only part of its change (attenuation), and the rest leaks into the
@@ -151,10 +168,17 @@ Two estimates are available for each program:
 - **unmixed:** less biased, but its range is wide when the cell mix barely varies between patients;
 - **calibrated reallocation:** stable, with a range widened to the spillover error simulated for this study.
 
-The frozen rule: use the unmixed estimate where its range is narrower; but if a cell type's unmixed value
-falls outside its calibrated range, keep the calibrated one (the guard). A design check with about 10
-simulated cohorts, built from real reference counts with this study's fractions and design, supplies the
-spillover error.
+The rule (unchanged since v2): use the unmixed estimate where its range is narrower; but if a cell type's
+unmixed value falls outside its calibrated range, keep the calibrated one (the guard). A design check with
+about 10 simulated cohorts, built from real reference counts with this study's fractions and design, supplies
+the spillover error.
+
+**The v5 change: size-matched widening.** The spillover error grows with the size of the changes: a big
+change in one cell type leaks more into its neighbours than a small one. v2 widened the calibrated ranges by
+the spillover error of all simulated cohorts, including ones with much larger changes than the study shows.
+v5 uses only the simulated cohorts whose planted changes are no larger than this study's own estimates. Same
+estimates, narrower ranges where the study's changes are small, and the ranges still cover the truth at the
+nominal rate (section 8). A study with large changes gets wide ranges, as it should.
 
 ### Stage E: the readouts
 
@@ -166,6 +190,10 @@ spillover error.
 | Robustness | How strong an unmeasured confounder would have to be to explain the change away |
 | Design limit | The smallest per-type change this design can resolve |
 
+Calls use 90% ranges, pair by pair, with no correction for testing many pairs; that is already the lenient end.
+A stricter option (`calls="bh"`, Benjamini–Hochberg over the study's pairs) exists for screens with many
+programs.
+
 ---
 
 ## 5. Why some intervals are long, and why that is right
@@ -176,9 +204,17 @@ program genes look the same as another type's. A short range in that situation w
 a measurement: InstaPrism + t-test gives short ranges there and calls changes that did not happen. The
 design-limit readout says in advance how large a change must be to show up.
 
+**A worked example (PTB, MDR vs drug-sensitive TB, 148 vs 148 whole-blood samples).** Sample noise alone would
+give 90% half-widths of about 0.035; the reported half-widths have a median of 0.11, and about 70% of that is
+spillover between cell types, not noise. A spike-in test on the real counts showed what the design can see: a
++0.3 interferon-γ change planted in neutrophils or CD14 monocytes was recovered (+0.32, +0.36) and called; the
+same change planted in B, T, NK cells, DC or CD16 monocytes barely moved their estimates. More samples or a lower
+threshold do not fix that; only a reference that separates those types better would. Lowering the level to 80%
+added no calls and raised false calls on held-out data (`ptb_sensitivity_2026-11-25.md`).
+
 **Is it a Bayesian method?** For the cell mix, yes. The per-cell change is a calibrated, spillover-aware
 estimate, because that was both more accurate and more honest on benchmarks with a known answer than the
-model's own posterior.
+model's own posterior (stage 4 intro).
 
 ---
 
@@ -188,9 +224,10 @@ Without a comparison group there is no disease effect. The question becomes: doe
 follow a clinical measure `z` (bacterial load, severity, cavitation) across patients?
 - Correlating each patient's per-type activity with `z` inherits spillover: in the first McFarland gradient
   test, 63% of unchanged pairs were called.
-- `associate_unmix` puts `z` into the unmixing instead of the 0/1 group. Over 10 development splits this
-  cut false calls to 16–17% (McFarland gradient) and 12–24% (COMBAT, COVID only, severity as `z`). The target
-  is ≤ 10%, so this path is **not yet validated** (benchmarking.md §0.8; fix planned as v3 item 14).
+- `associate_unmix` puts `z` into the unmixing instead of the 0/1 group. In development this cut false calls to
+  16–17% (McFarland gradient) and 12–24% (COMBAT, COVID only, severity as `z`). The target is ≤ 10%, so this
+  path is **not yet validated**; a pre-registered held-out test (splits 50–59) is planned
+  (`association_section_plan.md`).
 
 ---
 
@@ -198,17 +235,27 @@ follow a clinical measure `z` (bacterial load, severity, cavitation) across pati
 
 **Datasets with a known answer** (benchmarking.md): pooled cancer cell lines with real drug responses
 (McFarland; Tahoe-100M, 4 drugs), stimulated blood cells (Kang IFN-β; Parse, 5 cytokines; Zhang), and
-COVID-19/sepsis blood with paired bulk and single-cell data (COMBAT). The truth per cell type comes from
-held-back cells.
+COVID-19/sepsis blood with paired bulk and single-cell data from the same people (COMBAT). The truth per cell
+type comes from held-back cells.
 
-**Competitors,** each followed by the usual test: CIBERSORT, InstaPrism, NNLS reallocation, a naive bulk
-score; TOAST, TCA and cellGeometry where affordable.
+**Competitors,** each followed by the usual test: InstaPrism, CIBERSORT, NNLS reallocation, a naive bulk
+score; the cell-type-specific DE tools TOAST and TCA; since 2026-11-26 also bMIND and ENIGMA
+(`comparison_reanalysis_2026-11-26.md`). CIBERSORTx high-resolution mode needs Docker and a licence token and
+has not been run. BLADE has a wrapper but is too slow for the full benchmark.
 
-**Scores:** coverage of the 90% ranges (target ≥ 0.90), false calls on unchanged pairs, share of true
-effects called, correlation with the true effects.
+**Scores:** coverage of the 90% ranges (target ≥ 0.90), false calls on unchanged pairs (true change < 0.05),
+share of true effects ≥ 0.1 called with the right sign (power), correlation with the true effects.
 
-**Pre-registration.** The method was frozen (tag `method-freeze-v2`) before the held-out splits 20–29 were
-run, once, with no retuning. Any later change becomes v3 with new held-out splits.
+**Pre-registration.** Each version was frozen (git tag) and its decision rule written before its held-out
+splits were run, once, with no retuning:
+
+| Version | Held-out splits | Result |
+|---|---|---|
+| v2 (`method-freeze-v2`) | 20–29 | passed; became the Paper 1 method |
+| v4, gated stacking (`method-freeze-v4`) | 40–49 | **failed** its safety rules (McFarland false calls 0.12); not adopted |
+| v5 (`method-freeze-v5`) | 30–39 | **passed**: power higher than v2 at equal safety; current default |
+
+Any later change needs a new tag and new, unused splits.
 
 ---
 
@@ -218,21 +265,42 @@ Cell-line results (McFarland, Tahoe) and blood-cell results (Kang, Parse, Zhang,
 separately: PROGENy's programs were learned largely from cell lines, so the cell-line benchmarks test the
 spillover machinery more than the programs. For blood, Kang's recall is the realistic expectation.
 
-**Development** (splits 0–2):
-- Coverage ≥ 0.93 on every dataset.
-- The v2 routing rule raised the share of true effects called (Kang 0.23 → 0.48, Tahoe trametinib 0.33 → 0.89,
-  McFarland with a composition shift 0.67 → 1.00) and lowered false calls (Zhang 0.038 → 0.008). It costs
-  some accuracy where every type responds (Tahoe RMC-6236, r 0.80 → 0.64).
-- COMBAT, real bulk: InstaPrism + t-test flags 59–67% of cell type × program boxes that did not change;
-  program2cell flags 0–1%.
+**Held-out v5 (splits 30–39, 13 datasets, run once; heldout_v5_results.md):**
+- The ranges covered the truth on every dataset (0.897–1.000; mean 0.967), and false calls on unchanged pairs
+  stayed at or below 7.4% on every dataset (mean 2.3%).
+- v5 vs v2: power +0.047 [+0.010, +0.097] at equal safety (coverage −0.009, false calls +0.003). The gain is in
+  blood (PBMC power +0.084); cell lines are unchanged.
+- Power is uneven: McFarland trametinib 0.77, Tahoe trametinib 0.79, Kang 0.29, Parse 0–0.30, two weak drugs 0.
 
-**Held-out (v2, splits 20–29, run once; heldout_v2_results.md):**
-- The ranges covered the truth on all 13 datasets (0.93–1.00) and false calls on unchanged pairs stayed at or
-  below 8%; on real COMBAT bulk, 0–0.6%. Deconvolution + t-test flagged up to 90% of unchanged pairs (cell lines), 50 percentage points more on average.
-- Accuracy and power met their targets on 5 of 13 datasets (McFarland, three Parse cytokines). Blood: Kang
-  found 40% of true effects; real bulk: almost no calls. Two weak Tahoe drugs were poor for every method, and
-  worse for program2cell than for the best comparator.
-- In short: honest on unseen data; power is the next problem (v3_plan.md).
+**PALM vs current practice (same splits):**
+
+| Pipeline | Coverage | False calls on unchanged pairs | Power |
+|---|---|---|---|
+| **PALM (v5)** | **0.967** | **0.023** | 0.651 |
+| InstaPrism + score + t-test | 0.407 | 0.538 | 0.963 |
+| CIBERSORT + score + t-test | 0.422 | 0.526 | 0.963 |
+| Bulk score, no deconvolution | 0.372 | 0.582 | 0.963 |
+| TOAST + ULM (4 datasets) | – | 0.121 | 0.97 |
+| TCA + ULM (4 datasets) | – | 0.246 | 0.87 |
+
+Current practice calls a change in about half of the cell types that did not change (31–36% in blood, 68–84% in
+cell lines); its power is high because it calls nearly everything. The PALM module turns any pipeline's fractions
+into calibrated effects (InstaPrism or CIBERSORT fractions + PALM: false calls 0.015–0.026).
+
+**Real bulk, COMBAT sepsis vs healthy (125 whole-blood samples, truth from the same people's single-cell data):**
+coverage 0.93–0.98 in every setting; PALM makes 1–2 calls of 49 per split, with 0.1–0.7 of them on unchanged
+pairs, and its estimates track the truth best (within-program r 0.50–0.62). The cell-type-specific DE tools on
+the same real bulk (2026-11-26, BH q < 0.1): TOAST 3, TCA 8, ENIGMA 16–20 and bMIND 20–24 calls per split, most on
+unchanged pairs (TOAST 2.8 of 3, bMIND 18 of 24) and up to 8 with the wrong sign; TOAST and TCA could not run on
+raw bulk at all (`comparison_reanalysis_2026-11-26.md`).
+
+**Real whole blood with a sorted-cell answer (Berry 2010 TB, microarray):** the single-cell reference does not
+transfer to Illumina arrays; every method's fractions were far off (DC 11–32%, CD4 T ≤ 1%). PALM made no calls,
+and every range covered the sorted-cell truth; the other tools made calls, 1–4 of them on unchanged pairs. This
+dataset shows the method fails safe, not that it attributes correctly on arrays.
+
+**In short:** honest on unseen data and on real bulk; far fewer false calls than current practice; power is
+good in cell lines and major blood types, limited for minor blood types and on real bulk.
 
 ---
 
@@ -240,16 +308,21 @@ spillover machinery more than the programs. For blood, Kang's recall is the real
 
 - **A cell type missing from the reference gives confidently wrong answers.** Its signal is absorbed by the
   types that are present, and there is no detector for it yet. For whole-blood TB samples, the reference must
-  include neutrophils.
-- **Neutrophils are not yet validated.** Every benchmark is cell lines or PBMC (COMBAT's single-cell arm is
-  PBMC), so no result so far could show a granulocyte failure. A whole-blood benchmark comes before any
-  whole-blood TB claim.
+  include neutrophils (the COMBAT PBMC + GSE188288 neutrophil reference does).
+- **Minor blood types are hard to resolve in whole blood.** With neutrophils at about half of the reads, B, T,
+  NK, DC and CD16 monocyte changes are attenuated toward zero (section 5). Report them as "not resolvable",
+  not as "no change".
+- **A large neutrophil change can leak into minor types.** In one spike-in, a +0.3 neutrophil interferon-γ
+  change produced 3 calls in other types, two of them with the opposite sign. Check minor-type calls that sit
+  next to a strong neutrophil call.
 - **Whole blood has contaminants** that vary per sample: globin and platelet reads. Mask them before fitting.
 - **Broad responses are the hard case.** When every cell type responds (interferon in TB), the per-type
   split is least accurate, and the method may report the program-level change instead.
 - **Power depends on the design.** With little variation in the cell mix between patients, rare types get
   wide ranges (section 5).
-- **Real bulk loses accuracy** through the platform gap (stage 0).
+- **Real bulk loses accuracy** through the platform gap (stage 0); microarray bulk needs a reference from the
+  same platform.
+- **Fraction ranges are too narrow** (stage A); the effect ranges are not.
 - **Programs are known and the same in every cell type.** The method measures known programs; it does not
   discover new ones.
 - **Association, not causation.** "Cells changed" means "the cells responded" only in a randomised or
@@ -265,7 +338,7 @@ spillover machinery more than the programs. For blood, Kang's recall is the real
    its uncertainty.
 3. Each patient's reads are split between cell types, and the split's bias is measured on atlas donors with
    a known answer, which also sets honest 90% ranges.
-4. Across patients, the spillover between cell types is undone where the design allows it, giving each cell
-   type's change between groups.
+4. Across patients, the spillover between cell types is undone where the design allows it, and the remaining
+   ranges are widened by the spillover error of simulated studies like this one, with changes of this size.
 5. The changes and the cell mix together say who drives a program's change in bulk: more cells, or cells
    changed.

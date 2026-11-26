@@ -108,7 +108,7 @@ def test_unavailable_methods_reported(study, monkeypatch):
     for var in ("PALM_RSCRIPT", "PALM_BLADE_PYTHON", "CIBERSORTX_USER", "CIBERSORTX_TOKEN"):
         monkeypatch.delenv(var, raising=False)                  # never launch the real tools here
     monkeypatch.setattr("program2cell.compare.methods.find_rscript", lambda: None)
-    for name in ["instaprism", "toast", "cibersortx", "blade"]:
+    for name in ["instaprism", "toast", "bmind", "enigma", "cibersortx", "blade"]:
         res, err = compare.run_method(name, data)
         assert res is None and err.startswith("unavailable"), name
 
@@ -146,7 +146,7 @@ def test_r_wrappers_file_handoff(study, tmp_path):
     bp = compare.instaprism(data, rscript=rs)
     assert bp.fractions.shape == truth["pi"].shape and np.allclose(bp.fractions.sum(1), 1)
     assert bp.activity.shape == truth["delta"].shape and np.isfinite(bp.activity).all()
-    for method in (compare.toast, compare.tca):
+    for method in (compare.toast, compare.tca, compare.bmind, compare.enigma):
         r = method(data, rscript=rs)
         np.testing.assert_allclose(r.effects, beta, atol=1e-6)
         assert compare.score(r, truth)["eff_pearson"] > 0.999

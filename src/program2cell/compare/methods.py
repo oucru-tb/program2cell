@@ -459,6 +459,9 @@ def _csde(method, data, fractions=None, rscript=None, timeout=None):
     cpm = bulk / bulk.sum(axis=0) * 1e6
     cpm.reindex(inp.genes).to_csv(os.path.join(d, "bulk_cpm.csv"), index_label="gene")
     pd.Series(data.treatment, index=inp.samples, name="T").to_csv(os.path.join(d, "design.csv"))
+    # reference profiles (genes x types, CPM scale) for the methods that take one (bMIND prior mean, ENIGMA)
+    pd.DataFrame(np.asarray(inp.B).T * 1e6, index=inp.genes, columns=[fwd[c] for c in inp.cell_types]).to_csv(
+        os.path.join(d, "profile_cpm.csv"), index_label="gene")
     run_command(_as_cmd(rs) + [os.path.join(HERE, "R", "run_csde.R"), d, method], d, method, timeout)
     lfc = pd.read_csv(os.path.join(d, "logfc.csv"), index_col=0).rename(columns=back)    # genes x types
     lfc = lfc.reindex(index=inp.genes, columns=inp.cell_types).values.T
@@ -474,6 +477,20 @@ def toast(data, fractions=None, **kw):
     return _csde("toast", data, fractions, **kw)
 
 
+def bmind(data, fractions=None, **kw):
+    """bMIND (Wang et al. 2021, Nat Commun; GitHub randel/MIND): Bayesian sample-level cell-type-specific
+    expression on log2(1 + CPM) with the reference profiles as prior mean; per-type log fold change = the
+    treated - control difference of the sample-level estimates. Fractions: NNLS unless given."""
+    return _csde("bmind", data, fractions, **kw)
+
+
+def enigma(data, fractions=None, **kw):
+    """ENIGMA (Wang et al. 2023, Genome Biol; GitHub WWXkenmo/ENIGMA_lite), trace-norm model with the reference
+    profiles: sample-level cell-type-specific expression; per-type log fold change = treated - control mean of
+    log2(1 + CSE). Fractions: NNLS unless given."""
+    return _csde("enigma", data, fractions, **kw)
+
+
 def tca(data, fractions=None, **kw):
     """TCA (Rahmani et al. 2019; CRAN 'TCA') on log2(1 + CPM) with the treatment as a cell-type-level
     covariate (C1). Fractions: NNLS on the modelled genes unless given."""
@@ -483,7 +500,7 @@ def tca(data, fractions=None, **kw):
 METHODS = dict(palm=palm, palm_fast=palm_fast, naive_two_step=naive_two_step, reallocation=reallocation,
                instaprism=instaprism,
                cellgeometry=cellgeometry, cibersort=cibersort,
-               cibersortx=cibersortx, blade=blade, toast=toast, tca=tca)
+               cibersortx=cibersortx, blade=blade, toast=toast, tca=tca, bmind=bmind, enigma=enigma)
 
 
 def run_method(name, data, **kw):

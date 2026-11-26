@@ -1,0 +1,89 @@
+# Completing the comparison and re-analysing published claims (2026-11-26)
+
+Requested by the user after the journal discussion (re-analysis of published claims; complete the comparison).
+The frozen method (v5) is unchanged; everything here is evaluation.
+
+## A. Completing the comparison
+
+New wrappers (`program2cell.compare.bmind`, `.enigma`; R in `compare/R/run_csde.R`), same route as TOAST/TCA:
+NNLS fractions on the modelled genes -> per-type gene log fold changes -> program effects
+(`effects_from_logfc`) and per-type ULM p-values (`practice_vs_palm.ulm_p`), calls at p < 0.1 and BH q < 0.1.
+
+| Method | Reference | Status |
+|---|---|---|
+| bMIND (Wang et al. 2021, randel/MIND 0.3.3) | reference profiles as prior mean, default prior covariance diag(0.5); sample-level CTS estimates, treated - control | running on held-out 30-39 (McFarland ida/tram, Kang, Zhang) and COMBAT |
+| ENIGMA (Wang et al. 2023, WWXkenmo/ENIGMA 0.1.5) | trace-norm model, aggregated reference | running, same datasets |
+| BLADE (Andrade Barbosa et al. 2021) | wrapper existed, never run | timing on one split (still running after 40 min: likely too slow for 40 runs) |
+| CIBERSORTx high-resolution | needs Docker and a licence token | **not possible on this machine** (no Docker); state as a limitation or run elsewhere |
+
+Script: `scripts/experiments/heldout_v5_csde2.sh` (METHODS, DS, LANE). Results: section A1 (pending).
+
+## B. Re-analysis of published claims
+
+### B0. Literature search (agent, PubMed + web, 2026-11-26)
+
+Explicit "pathway X changes in cell type Y" claims from deconvolved bulk blood with public data are rare. The one
+clean TB example: Devlin et al. 2020 J Immunol (PMID 32350082): CIBERSORT with cytokine-stimulated myeloid
+signatures on public TB blood cohorts; "the IFN-beta-specific neutrophil signature was reduced in tuberculosis
+patients with active disease, whereas the shared response to IFN-gamma and IFN-beta in neutrophils was increased."
+Others fail a criterion (Leite 2024 sepsis: fraction-to-bulk association; Akthar 2023 SLE CIBERSORTx HiRes: data
+not public; Dunwoodie 2025, Theobald 2025: small n or claims from scRNA).
+Known-answer real datasets: Berry 2010 GSE19444 whole blood + GSE19443 sorted cells (same platform); GSE60424
+(RNA-seq whole blood + 6 sorted subsets; 3-4 per group, too small); COMBAT (in hand).
+
+### B1. Berry 2010 (TB vs healthy, whole blood with sorted-cell truth)
+
+`scripts/experiments/berry_known_answer.py`; results/berry/immune_reactome_innate5/. Whole blood GSE19444 (active TB
+21 vs control 12; Illumina HT-12 V3), truth from GSE19443 sorted neutrophils, monocytes, CD4+, CD8+ (7 vs 4 each),
+projected on the same programs as PALM's effects, 90% bootstrap intervals. 20 pairs: 9 truth-positive (all
+increases: IFN-I and IFN-gamma in neutrophils and monocytes, TLR, TNF in monocytes and CD4), 7 truth-null.
+
+| Method | Rule | Right-sign calls (of 9) | Calls on truth-null (of 7) | Wrong-sign calls | All calls | Spearman with truth |
+|---|---|---|---|---|---|---|
+| PALM v5 | 90% interval | 0 | 0 | 0 | 0 | −0.04 (coverage 1.00) |
+| TOAST | BH 0.1 | 3 | 3 | 0 | 8 | 0.47 |
+| TCA | BH 0.1 | 1 | 1 | 2 | 6 | −0.07 |
+| bMIND | BH 0.1 | 7 | 4 | 0 | 13 | 0.57 |
+| ENIGMA | BH 0.1 | 5 | 1 | 0 | 7 | 0.50 |
+
+**Not a valid test of cell-type attribution for any reference-based method.** The single-cell (COMBAT) reference
+does not transfer to Illumina arrays: PALM-lite fractions put DC at 21-32%, NK 20-23% and CD4 T at 0.5%; NNLS
+fractions (used by all practice methods) DC 11%, CD4 T 1%. Both are far from whole-blood composition. Practice
+methods still score right-sign calls because the truth is an increase in almost every type (IFN up in
+neutrophils, monocytes and CD4): spreading the bulk IFN increase over all types gets the signs right without
+localising it. PALM, with the same wrong reference, abstains (no calls, every interval covers the truth). Its
+point estimates move the IFN shift to T cells (CD4 IFNI +0.29) and away from monocytes (−0.27): wrong, but not
+called.
+What it shows: (i) PALM fails safe under a broken reference (no false or wrong-sign calls; practice: 1-4 truth-null
+calls and TCA 2 wrong-sign calls); (ii) a limitation to state: PALM needs a reference on a comparable platform
+(RNA-seq); arrays need an array reference. Sorted-cell truth also shows the TB IFN signature is not neutrophil-only
+(monocytes IFN-gamma +0.28, CD4 IFN-gamma +0.14), which nuances Berry's "neutrophil-driven" reading.
+
+### B2. COMBAT real bulk: PALM vs cell-type-specific DE tools (real known answer, RNA-seq)
+
+`scripts/experiments/combat_practice.py`; benchmarks/dev/combat_practice/. Same benchmark, bulks and single-cell
+truth as combat_v5.py: sepsis vs healthy volunteers, whole-blood bulk from the same people as the PBMC single-cell
+truth, held-out splits 30-39, 7 types x 7 PROGENy programs = 49 pairs. Practice tools on NNLS fractions, BH q < 0.1
+(per-split means; "null" = calls on pairs with |true change| < 0.05).
+
+| Bulk | Method | Runs | Calls | Null calls | Wrong sign | Right-sign calls on |truth| >= 0.1 | Within-program r |
+|---|---|---|---|---|---|---|---|
+| raw | **PALM v5** | 10 | 0.8 | **0.1** | 0.3 | 0.4 | 0.50 |
+| raw | ENIGMA | 8 | 20.1 | 15.9 | 8.1 | 0.6 | 0.04 |
+| raw | bMIND | 5 | 19.6 | 12.6 | 6.0 | 2.0 | −0.33 |
+| platform offset | **PALM v5** | 10 | 1.8 | **0.7** | 0.1 | 1.0 | 0.62 |
+| platform offset | TOAST | 6 | 3.0 | 2.8 | 0.7 | 0.0 | −0.03 |
+| platform offset | TCA | 6 | 8.3 | 6.5 | 4.3 | 0.7 | 0.00 |
+| platform offset | bMIND | 10 | 23.9 | 18.2 | 8.0 | 1.1 | 0.19 |
+| platform offset | ENIGMA | 10 | 15.9 | 11.4 | 4.9 | 0.9 | 0.34 |
+
+- On real whole blood, every cell-type-specific DE tool makes many more false calls than true ones: 3-24 calls per
+  split, most on unchanged pairs (TOAST 2.8 of 3.0; bMIND 18.2 of 23.9) and up to 8 with the wrong sign. PALM
+  makes 1-2 calls, 0.1-0.7 of them on unchanged pairs, and its estimates track the truth best (within-program r
+  0.50-0.62 vs −0.33 to 0.34).
+- No method finds many true changes on real bulk (right-sign calls on true changes >= 0.1: 0-2 per split); the
+  practice tools' extra calls are almost all false.
+- Failures: TOAST and TCA fail on raw bulk in every split (NNLS fractions put some types at a constant 0; TOAST
+  "Coef should be a valid phenotype", TCA non-positive-definite QP) even with fractions floored at 0.001, and on
+  4 of 10 offset splits; bMIND fails on 5 raw splits (MIND prior dimension error), ENIGMA on 2 (solver NaN).
+  PALM ran on every split.

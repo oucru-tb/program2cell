@@ -32,7 +32,7 @@ DEV = os.path.join(ROOT, "benchmarks", "dev")
 PALM_EST = os.environ.get("PALM_EST", "auto_m")
 ACTIVITY = {"naive": "model", "reallocation": "model", "cibersort": "model", "cellgeometry": "model",
             "cellgeometry_cells": "model", "instaprism": "model", "instaprism_cells": "model", "blade": "model"}
-CSDE = ("toast", "tca")
+CSDE = ("toast", "tca", "bmind", "enigma")      # bmind / enigma added 2026-11-26
 
 
 def practice_test(act, T, donors, level=0.9):
