@@ -13,10 +13,30 @@ NNLS fractions on the modelled genes -> per-type gene log fold changes -> progra
 |---|---|---|
 | bMIND (Wang et al. 2021, randel/MIND 0.3.3) | reference profiles as prior mean, default prior covariance diag(0.5); sample-level CTS estimates, treated - control | running on held-out 30-39 (McFarland ida/tram, Kang, Zhang) and COMBAT |
 | ENIGMA (Wang et al. 2023, WWXkenmo/ENIGMA 0.1.5) | trace-norm model, aggregated reference | running, same datasets |
-| BLADE (Andrade Barbosa et al. 2021) | wrapper existed, never run | timing on one split (still running after 40 min: likely too slow for 40 runs) |
+| BLADE (Andrade Barbosa et al. 2021) | wrapper existed, never run | **did not finish one split (Kang s30, small grid) in 3 h**; stopped at the cap. Not feasible for 40+ runs; state runtime as the reason |
 | CIBERSORTx high-resolution | needs Docker and a licence token | **not possible on this machine** (no Docker); state as a limitation or run elsewhere |
 
-Script: `scripts/experiments/heldout_v5_csde2.sh` (METHODS, DS, LANE). Results: section A1 (pending).
+Script: `scripts/experiments/heldout_v5_csde2.sh` (METHODS, DS, LANE).
+
+### A1. Held-out 30-39, the 4 datasets with TOAST/TCA (McFarland idasanutlin, trametinib, Kang, Zhang)
+
+BH q < 0.1; dataset means of split means; power = known-program pairs with true change >= 0.1 called with the
+right sign (3 datasets; Zhang has no known program). PALM = freeze v5.
+
+| Pipeline | Runs | Null-call rate | Power | PALM minus it: null calls [95% CI] | power |
+|---|---|---|---|---|---|
+| **PALM (v5)** | 40 | **0.041** | 0.75 | | |
+| TOAST + ULM | 40 | 0.121 | 0.97 | −0.079 [−0.116, −0.045] | −0.217 [−0.317, −0.117] |
+| bMIND + ULM | 37 | 0.220 | 1.00 | −0.188 [−0.236, −0.142] | −0.222 [−0.315, −0.139] |
+| TCA + ULM | 40 | 0.246 | 0.87 | −0.204 [−0.248, −0.160] | −0.117 [−0.183, −0.058] |
+| ENIGMA + ULM | 38 | 0.513 | 1.00 | −0.482 [−0.583, −0.386] | −0.268 [−0.366, −0.170] |
+
+Per dataset, null-call rate: Kang PALM 0 / TOAST 0.09 / TCA 0.17 / bMIND 0 / ENIGMA 0.95; McFarland idasanutlin
+0.055 / 0.10 / 0.27 / 0.27 / 0.22; trametinib 0.074 / 0.07 / 0.24 / 0.26 / 0.37; Zhang 0.037 / 0.22 / 0.30 / 0.35 /
+0.50. Failed runs (no output): bMIND 3, ENIGMA 2.
+PALM makes fewer null calls than every tool, at lower power (the tools call nearly all pairs of the known program).
+Extension to the other 9 datasets (Tahoe x4, Parse x5; all four tools) is queued:
+`heldout_v5_csde3_queue.sh`, lanes x9a-c.
 
 ## B. Re-analysis of published claims
 
