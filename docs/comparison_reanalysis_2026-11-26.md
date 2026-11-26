@@ -35,8 +35,36 @@ Per dataset, null-call rate: Kang PALM 0 / TOAST 0.09 / TCA 0.17 / bMIND 0 / ENI
 0.055 / 0.10 / 0.27 / 0.27 / 0.22; trametinib 0.074 / 0.07 / 0.24 / 0.26 / 0.37; Zhang 0.037 / 0.22 / 0.30 / 0.35 /
 0.50. Failed runs (no output): bMIND 3, ENIGMA 2.
 PALM makes fewer null calls than every tool, at lower power (the tools call nearly all pairs of the known program).
-Extension to the other 9 datasets (Tahoe x4, Parse x5; all four tools) is queued:
-`heldout_v5_csde3_queue.sh`, lanes x9a-c.
+
+### A2. Held-out 30-39, all 13 datasets (extension run 2026-11-26/27, `heldout_v5_csde3_queue.sh`)
+
+BH q < 0.1; dataset means; power over datasets with a known program; responder AUROC on the known program.
+
+| Pipeline | Runs | Null-call rate | cell lines | PBMC | Worst dataset | Power | AUROC |
+|---|---|---|---|---|---|---|---|
+| **PALM (v5)** | 130 | **0.022** | 0.035 | 0.010 | **0.074** | 0.63 | **0.80** |
+| TOAST + ULM | 127 | 0.095 | 0.077 | 0.111 | 0.224 | 0.67 | 0.76 |
+| TCA + ULM | 129 | 0.142 | 0.156 | 0.129 | 0.298 | 0.58 | 0.65 |
+| bMIND + ULM | 127 | 0.260 | 0.285 | 0.239 | 0.494 | 0.83 | 0.48 |
+| ENIGMA + ULM | 112 | 0.508 | 0.470 | 0.542 | 0.954 | 0.91 | 0.40 |
+
+PALM minus each tool, paired over dataset x split [95% bootstrap CI]:
+
+| vs | Null calls | Power | AUROC |
+|---|---|---|---|
+| TOAST | −0.074 [−0.092, −0.058] | −0.033 [−0.123, +0.056] | +0.044 [−0.015, +0.102] |
+| TCA | −0.121 [−0.144, −0.099] | +0.060 [−0.017, +0.143] | +0.152 [+0.074, +0.235] |
+| bMIND | −0.243 [−0.270, −0.216] | −0.186 [−0.268, −0.108] | +0.317 [+0.233, +0.406] |
+| ENIGMA | −0.493 [−0.531, −0.457] | −0.297 [−0.381, −0.217] | +0.400 [+0.311, +0.487] |
+
+- **PALM makes fewer false calls than every cell-type-specific DE tool, on every comparison** (4-23x fewer).
+- **Against the two most-used tools (TOAST, TCA) PALM's power is not lower** (CIs include 0) and its responder
+  ranking is as good or better; bMIND and ENIGMA reach higher power only by calling most pairs (their AUROC is
+  near or below chance: 0.48, 0.40).
+- PALM's worst dataset (0.074) is below every tool's mean except TOAST's; no tool besides PALM keeps every
+  dataset at or under 0.10 null calls.
+- Failed runs (no output): ENIGMA 18 of 130 (solver NaN), bMIND 3, TOAST 3, TCA 1. PALM 0.
+- Post-hoc evaluation on splits already used for the v5 decision; method unchanged.
 
 ## B. Re-analysis of published claims
 

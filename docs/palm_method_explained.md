@@ -280,12 +280,17 @@ spillover machinery more than the programs. For blood, Kang's recall is the real
 | InstaPrism + score + t-test | 0.407 | 0.538 | 0.963 |
 | CIBERSORT + score + t-test | 0.422 | 0.526 | 0.963 |
 | Bulk score, no deconvolution | 0.372 | 0.582 | 0.963 |
-| TOAST + ULM (4 datasets) | – | 0.121 | 0.97 |
-| TCA + ULM (4 datasets) | – | 0.246 | 0.87 |
+| TOAST + ULM | – | 0.095 | 0.67 |
+| TCA + ULM | – | 0.142 | 0.58 |
+| bMIND + ULM | – | 0.260 | 0.83 |
+| ENIGMA + ULM | – | 0.508 | 0.91 |
 
 Current practice calls a change in about half of the cell types that did not change (31–36% in blood, 68–84% in
 cell lines); its power is high because it calls nearly everything. The PALM module turns any pipeline's fractions
-into calibrated effects (InstaPrism or CIBERSORT fractions + PALM: false calls 0.015–0.026).
+into calibrated effects (InstaPrism or CIBERSORT fractions + PALM: false calls 0.015–0.026). The cell-type-specific
+DE tools (rows TOAST to ENIGMA, all 13 datasets, power on the known program; added 2026-11-27) make 4–23 times more
+false calls than PALM; against TOAST and TCA, PALM's power is not lower (differences −0.03 and +0.06, both CIs include
+0), and bMIND and ENIGMA gain power only by calling most pairs (responder AUROC 0.48 and 0.40 vs PALM 0.80).
 
 **Real bulk, COMBAT sepsis vs healthy (125 whole-blood samples, truth from the same people's single-cell data):**
 coverage 0.93–0.98 in every setting; PALM makes 1–2 calls of 49 per split, with 0.1–0.7 of them on unchanged
