@@ -1,11 +1,15 @@
 """Paper 1 figures from the held-out v5 results (2026-11-30). Static manuscript figures (vector PDF + PNG).
 
 Fig. 2  a  false-call rate on unchanged pairs per pipeline (mean over 13 datasets; dots = datasets), PALM highlighted
-        b  power on the known program per pipeline (same order)
+        b  power on the known program at a matched false-call rate (0.022, PALM's own rate; oracle threshold per
+           dataset for every pipeline, matched_fpr.py)
         c  PALM coverage of the 90% interval per dataset (nominal 0.90)
         d  COMBAT real whole blood (truth from the same people's single-cell data): calls per split, split into
            calls on unchanged pairs and other calls, platform-offset bulk
 ED 1    false-call rate per dataset x pipeline (heatmap, one sequential hue)
+ED 2    PTB spike-in (run_ptb outputs)
+ED 3    power: at each pipeline's own threshold (BH q < 0.1) and at matched false-call rates 0.05 and 0.10
+ED 4    association section (held-out 50-59): false-call rate per arm, per split, 5 dataset rows
 Sources: benchmarks/dev/practice (BH q < 0.1 rows), causal_loop v5, combat_practice + combat_v5. Splits 30-39.
 Colour: PALM = categorical slot 1 (blue), every other pipeline neutral grey and named on the axis (no per-pipeline
 hue; 9 pipelines exceed the categorical cap). COMBAT stack: slot 2 (orange) = calls on unchanged pairs, grey = other.
@@ -97,6 +101,12 @@ def dotpanel(ax, t, col, order, xlabel, ref=None):
         ax.axvline(ref, color=INK2, lw=0.6, ls=(0, (3, 2)), zorder=1)
 
 
+def matched(alpha):
+    d = pd.read_csv(os.path.join(ROOT, "benchmarks", "dev", "matched_fpr", "matched_fpr_rows.csv"))
+    d = d[np.isclose(d.alpha, alpha)]
+    return d.groupby(["method", "dataset"])[["fpr_null", "tpr_t"]].mean().reset_index()
+
+
 def fig2():
     t = practice_table()
     order = [p for p in PIPE if p[0] in set(t.method)]
@@ -106,7 +116,8 @@ def fig2():
     dotpanel(ax, t, "fpr_null", order, "False-call rate on unchanged pairs", ref=0.10)
     ax.set_title("a", loc="left", fontweight="bold", fontsize=9)
     ax = fig.add_subplot(gs[0, 1])
-    dotpanel(ax, t.dropna(subset=["tpr_t"]), "tpr_t", order, "Power on the known program")
+    m = matched(0.022)
+    dotpanel(ax, m.dropna(subset=["tpr_t"]), "tpr_t", order, "Power at a matched false-call rate (0.022)")
     ax.set_title("b", loc="left", fontweight="bold", fontsize=9)
     # c coverage per dataset
     ax = fig.add_subplot(gs[1, 0])
@@ -216,8 +227,60 @@ def ed2():
     plt.close(fig)
 
 
+def ed3(t):
+    order = [p for p in PIPE if p[0] in set(t.method)]
+    fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.6), gridspec_kw=dict(wspace=1.1))
+    panels = [(t.dropna(subset=["tpr_t"]), "Power, own threshold (BH q < 0.1)"),
+              (matched(0.05).dropna(subset=["tpr_t"]), "Power, matched false-call rate 0.05"),
+              (matched(0.10).dropna(subset=["tpr_t"]), "Power, matched false-call rate 0.10")]
+    for ax, (d, lab), k in zip(axs, panels, "abc"):
+        dotpanel(ax, d, "tpr_t", order, lab)
+        ax.set_title(k, loc="left", fontweight="bold", fontsize=9)
+        if k != "a":
+            ax.set_yticklabels([])
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(OUT, "ed3_power.%s" % ext), dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+def ed4():
+    import association_compare as ac
+    rows = ac.ROWS
+    title = {("mcf_grad_ida", "assembled"): "McFarland idasanutlin\ngradient",
+             ("mcf_grad_tram", "assembled"): "McFarland trametinib\ngradient",
+             ("combat_covid", "real"): "COMBAT COVID\nreal bulk",
+             ("combat_covid", "real_self"): "COMBAT, own-cohort\nreference (further)",
+             ("combat_covid", "sc"): "COMBAT, sc pseudo-bulk\n(further)"}
+    arms = [("u", "PALM unmixing"), ("i", "InstaPrism + correlation"), ("l", "GSVA + Spearman")]
+    fig, axs = plt.subplots(1, len(rows), figsize=(7.2, 1.9), sharey=True, gridspec_kw=dict(wspace=0.25))
+    for ax, key in zip(axs, rows):
+        sp = [x for x in (ac.load(*key, s) for s in range(50, 60)) if x is not None]
+        for i, (a, name) in enumerate(arms):
+            v = [ac.metrics([x], a)["fpr"] for x in sp if a + "_calls" in x]
+            y = len(arms) - 1 - i
+            c = BLUE if a == "u" else GREY
+            jit = (np.random.default_rng(i).random(len(v)) - 0.5) * 0.35
+            ax.scatter(v, y + jit, s=6, color=BLUE if a == "u" else GREY_L, lw=0, zorder=2)
+            mu = ac.metrics([x for x in sp if a + "_calls" in x], a)["fpr"]
+            ax.plot([mu, mu], [y - 0.32, y + 0.32], color=c, lw=2.2, solid_capstyle="round", zorder=3)
+        ax.axvline(0.10, color=INK2, lw=0.6, ls=(0, (3, 2)), zorder=1)
+        ax.set_xlim(-0.03, 1.03)
+        ax.set_title(title[key], fontsize=6.5)
+        ax.grid(axis="x", color=GRID, lw=0.5, zorder=0)
+        ax.tick_params(axis="y", length=0)
+    axs[0].set_yticks(range(len(arms)))
+    axs[0].set_yticklabels([n for _, n in arms][::-1])
+    axs[0].get_yticklabels()[-1].set_fontweight("bold")
+    fig.supxlabel("False-call rate on unchanged pairs (held-out splits 50-59)", fontsize=7, y=-0.08)
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(OUT, "ed4_association.%s" % ext), dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     t = fig2()
     ed1(t)
     ed2()
+    ed3(t)
+    ed4()
     print("written to", OUT)

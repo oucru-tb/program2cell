@@ -1,6 +1,6 @@
 # Paper 1 writing plan: Nature Methods Brief Communication
 
-*Written 2026-11-23. Method: freeze v5 (joint fit, `method_spec.md` "Method freeze v5"), held-out splits 30-39
+*Written 2026-11-23, updated 2026-11-30 (final numbers, main vs supplementary split). Method: freeze v5 (joint fit, `method_spec.md` "Method freeze v5"), held-out splits 30-39
 passed. Nothing here changes the method; the paper reports what is frozen.*
 
 ## 1. Format (verify first)
@@ -55,64 +55,84 @@ Title candidates:
 5. **Limits and use.** What bulk cannot identify (attenuation ceiling, missing types, resting reference),
    conservative intervals in PBMC, run time, when to use it.
 
-## 4. Display items
+## 4. What goes where (decided 2026-11-30)
 
-| Item | Panels | Source |
+Rule (user, 2026-11-30): **the metrics PALM does well on go in the main paper; everything else goes to Extended
+Data or Supplementary, stated plainly.** Nothing is dropped: every weaker result is in the supplement and cited
+from the main text in one clause.
+
+### 4.1 Main text and main figures
+
+| Metric | Number for the text | Where |
 |---|---|---|
-| **Fig. 1** Problem and method | (a) bulk change = sum over types of (more cells + cells changed) schematic; (b) leakage: a change in one type appears in others under current practice; (c) PALM pipeline in one row | `docs/figures/talk/` schematic (simplified slide, 2026-11-20), `model_dag.md` |
-| **Fig. 2** Held-out evidence | (a) null-call rate and power, PALM vs 6 practice pipelines, 13 datasets; (b) coverage per dataset at nominal 0.90; (c) idasanutlin p53 per cell line, PALM vs InstaPrism + score; (d) COMBAT real bulk: raw vs offset, per-type r and calls | held-out v5 (30-39) and v4 (40-49) outputs; `heldout_figures.py` |
-| (Fig. 3, only if allowed) Real application | a disease cohort finding with orthogonal support | none clean yet; see §6 |
+| False calls on unchanged pairs, 13 datasets, PALM vs 8 pipelines | PALM 0.022; TOAST 0.095, TCA 0.14, bMIND 0.26, NNLS 0.42, CIBERSORT 0.53, InstaPrism 0.54, ENIGMA 0.51, bulk score 0.58 | Fig. 2a |
+| Power at a matched false-call rate (0.022, oracle threshold for every pipeline) | PALM 0.66, highest; CIBERSORT 0.64 (tie); others 0.35–0.54 | Fig. 2b |
+| Coverage of the 90% interval, per dataset | 0.897–1.000, mean 0.967 (current practice t-test intervals 0.26–0.42) | Fig. 2c |
+| Real whole-blood bulk (COMBAT), calls per study | PALM 1.8 (0.7 on unchanged pairs) vs TOAST 3.0, TCA 8.3, ENIGMA 15.9, bMIND 23.9, mostly false | Fig. 2d |
+| Responder ranking (AUROC on the known program) | PALM 0.80, highest of 9 (InstaPrism 0.78, TCA 0.65, bMIND 0.48, ENIGMA 0.40) | text |
+| Association with a sample variable (held-out 50-59) | false associations 0.66–0.75 (InstaPrism + correlation) -> 0.12–0.19, ranking kept; both pre-registered rules pass | one sentence, ED 4 |
+| Fraction accuracy | PALM joint fit most accurate on 11 of 13 datasets | one clause, ST |
+| Held-out protocol | method frozen before held-out splits; decision rules pre-registered; v4 failed and was not adopted | text + Methods |
 
-Extended Data (breadth): per-dataset tables; calibration curves; transport set (9 perturbations); fraction
-sources (PALM, PALM-lite, InstaPrism, CIBERSORT); program sets (PROGENy, Hallmark, CollecTRI, Reactome);
-composition vs intrinsic split; runtime; the independent fit and its conservative intervals (limitation).
+### 4.2 Extended Data and Supplementary
 
-## 5. Evidence map: what exists, what is missing
-
-| Claim | Evidence in hand | Gap |
+| Item | Content | Why not main |
 |---|---|---|
-| Current practice over-calls | held-out 40-49 (v2): PALM - InstaPrism null-call rate -0.529 [-0.583, -0.476], coverage +0.579; CIBERSORT, NNLS, bulk score similar; TOAST, TCA (4 datasets) | **rerun the practice comparison with v5 on 30-39** (v5 estimates = v2 by C0, intervals differ); one table in the final numbers |
-| PALM calibrated, held out | v5 held-out 30-39: S1-S3 pass, power +0.047 over v2 | done: `docs/heldout_v5_results.md` (2026-11-23), with practice (30-39: PALM null calls 0.023 vs 0.53 InstaPrism + score) and COMBAT v5 |
-| Responder localisation | AUROC +0.06 to +0.34 over practice (40-49) | recompute on 30-39 with v5 |
-| Real bulk | COMBAT 40-49 (v2): raw r 0.03, paired-offset 0.48, wrong sign 0; `benchmarks/dev/combat_v5` exists | summarise combat_v5; decide offset framing (paired vs self) |
-| Worked example | idasanutlin / TP53 slide (talk) | final figure panel |
-| Fair comparison | competitors at defaults; PALM frozen before held-out | state it; list versions; InstaPrism (not BayesPrism) everywhere |
-| Novelty vs prior work | `research_plan.md` §3.6 framing | **systematic literature check 2023-2026** (BLADE, Statescope, IPF preprint, CODEFACS, EPIC-unmix, TOAST/TCA); verify with nature-citation |
-| Code | package, tests, tutorial | Zenodo DOI + licence; install test on a clean machine; software summary |
+| ED 1 | false-call rate per dataset × pipeline (heatmap) | breadth |
+| ED 2 | PTB spike-in: what a 148 vs 148 whole-blood design can resolve (neutrophils, CD14 monocytes only) | application limit |
+| ED 3 | power: (a) at each pipeline's own threshold (PALM 0.63 vs 0.84–0.96 for score pipelines); (b, c) at matched rates 0.05 and 0.10 (lead narrows; CIBERSORT + score ahead at 0.10, 0.79 vs 0.71) | PALM not best |
+| ED 4 | association section: false-call rate per arm, per split, 5 rows | BC display limit |
+| ST 1 | full held-out table per dataset (coverage, false calls, power, AUROC, r) | breadth |
+| ST 2 | association: absolute numbers (PALM false-call rate 0.12–0.20, above 0.1; coverage 0.76–0.87; power −0.27 pooled; sc pseudo-bulk row fails H2) | weaker |
+| ST 3 | fraction accuracy per dataset (McFarland: InstaPrism slightly better) | mixed |
+| ST 4 | runtime and scaling (N = 50–1000) | supporting |
+| Supp. note 1 | Berry 2010 microarray: reference does not transfer, every method fails; PALM makes no false calls | negative |
+| Supp. note 2 | PTB sensitivity: lower levels add no power, raise false calls | negative |
+| Supp. note 3 | reproducibility: lock file reproduces to 1e-10; failed competitor runs listed (ENIGMA 18/130, bMIND 3, TOAST 3, TCA 1, PALM 0) | supporting |
+| Methods | v5 pipeline; cut-model framing; matched-rate analysis (post-hoc, oracle) | |
 
-## 6. Decisions for the user
+Figures: `docs/figures/paper1/` (`paper1_figures.py`): fig2_heldout, ed1_false_calls_per_dataset,
+ed2_ptb_spike_in, ed3_power, ed4_association. Fig. 1 (problem and method schematic) still to draw.
 
-1. **Decided 2026-11-23: COMBAT** is the real-bulk validation in Fig. 2; a further real dataset is being sought
-   (user consulting). **PTB: MDR vs DS PTB** (148 vs 148, all sequencing run 1, so no run confounding; library
-   batches R1_b1 and R1_b3 in both groups, used as a covariate) is the PTB application. PTB vs healthy is not used
-   in the paper. The PTB run waits until no other job runs (PTB jobs run alone). Original options:
-   (a) COMBAT as the real-bulk validation only (safe, no new biology); (b) PTB, not recommended for the main text:
-   all PTB samples are in run 1 and all healthy in run 2, so every effect is confounded with run, and the bridge
-   adjustment leaves no calls; (c) a new or in-house cohort without the confounding. Recommendation: (a) in Fig. 2,
-   and PTB only in Supplementary with the confounding stated, or left out.
-2. **Association section** (false associations of per-type scores with a sample variable; held-out 50-59 not run).
-   It strengthens the critique but costs a display item. Recommendation: run it and put it in Extended Data.
-3. **Independent fit.** Recommendation: Extended Data, with its conservative intervals as a stated limitation;
-   the full fix is Paper 2.
-4. **Presubmission enquiry** to Nature Methods with the abstract and Fig. 2: cheap and tells whether the editors
-   see it as a Brief Communication.
+## 5. Evidence map (final, 2026-11-30)
 
-## 7. Work plan
-
-| Step | Work | Output |
+| Claim | Evidence | Status |
 |---|---|---|
-| 0 | Verify format limits, reporting summary, software policy | §1 updated |
-| 1 | `heldout_v5_results.md`; practice comparison and AUROC with v5 on 30-39; COMBAT v5 summary | final numbers, one table |
-| 2 | Literature check, claim-to-source map | references, novelty paragraph |
-| 3 | Fig. 1 and Fig. 2 (dataviz rules; vector; colour-blind safe) | `docs/figures/paper1/` |
-| 4 | Main text + abstract (nature-writing), Online Methods from `method_spec.md` and `methods_cut_model.md` | manuscript draft |
-| 5 | Extended Data and Supplementary | ED figures and tables |
-| 6 | Code release: version tag, Zenodo DOI, licence, clean-install test, tutorial run in place | Code Availability |
-| 7 | Internal review (nature-reviewer mock review), statistics check (nature-statistics), data availability (nature-data) | revision |
-| 8 | Presubmission enquiry or submission; cover letter | |
+| Current practice over-calls | held-out 30-39, 13 datasets, 8 pipelines (`heldout_v5_results.md`, `comparison_reanalysis_2026-11-26.md` A2) | done |
+| PALM calibrated, held out | v5 held-out 30-39 passed S1-S3 | done |
+| Lower false calls is not just a stricter cutoff | matched false-call rate (`comparison_reanalysis` D, `matched_fpr.py`) | done (post-hoc) |
+| Real bulk | COMBAT v5 + cell-type-specific DE tools (B2) | done |
+| Association | held-out 50-59, H1/H2 pass (`association_results.md`) | done |
+| Fair comparison | competitors at defaults, same NNLS fractions for DE tools; CIBERSORTx out by choice (licence / Docker), BLADE too slow (> 3 h per split) | done; state in Methods |
+| Reproducibility | clean install, lock file, 1e-10 (`comparison_reanalysis` C) | done |
+| Final code | release repository with v5 only (`program2cell-release`, local) | built; Zenodo DOI at submission |
+| Runtime | `runtime_scaling.py` | running |
+| Novelty vs prior work | literature check 2023-2026 | to do (step 2) |
+| Worked example | idasanutlin / TP53 per cell line | optional panel (Fig. 1 or ED) |
 
-Steps 1 and 2 can run in parallel; figures wait for the final numbers. Paper 2 work (D1, D1b) does not compete for
-held-out splits with Paper 1.
+## 6. Decisions (recorded)
+
+1. COMBAT is the real-bulk validation (2026-11-23). PTB appears only as the design-limit example (ED 2), not as a
+   biological finding (2026-11-26).
+2. Association section: run and passed; ED 4 + one sentence (2026-11-30).
+3. Main vs supplementary split as in section 4 (2026-11-30).
+4. Spatial data (Visium) not used; scRNA-seq references only (2026-11-30).
+5. CIBERSORTx high-resolution mode not run (user decision).
+6. Presubmission enquiry recommended before full submission.
+
+## 7. Work plan (remaining)
+
+| Step | Work | Status |
+|---|---|---|
+| 0 | Verify format limits on the current author guide | to do |
+| 1 | Final numbers | done (runtime pending) |
+| 2 | Literature check and claim-to-source map (nature-citation) | to do |
+| 3 | Fig. 1 schematic; Fig. 2 and ED 1-4 | Fig. 2, ED 1-4 done |
+| 4 | Main text + abstract, Online Methods | to do |
+| 5 | Supplementary tables ST 1-4 | to do (sources exist) |
+| 6 | Code release: push release repo, tag, Zenodo DOI, licence | repo built locally; push on user request |
+| 7 | Mock review, statistics check, data availability | to do |
+| 8 | Presubmission enquiry, then submission | to do |
 
 ## 8. Risks
 
@@ -121,5 +141,6 @@ held-out splits with Paper 1.
 | Editors see a full method, not a brief one | presubmission enquiry; lead with the critique |
 | "Benchmarks only, no biology" | COMBAT real bulk in the main figure; worked example; association section in ED |
 | Fairness (tuned method vs default competitors) | method frozen before held-out; competitors at documented defaults; same fractions where possible |
+| "PALM is safe because it rarely calls" | matched-rate power (Fig. 2b); power limits explained (small types, small effects) |
 | Novelty challenged (BLADE, Statescope) | claim calibration and the known-answer critique, not "first per-type pathway activity" (`research_plan.md` §3.6 claims to avoid) |
 | PBMC intervals conservative | state it; it errs on the safe side; Paper 2 targets it |

@@ -1,9 +1,15 @@
 # program2cell and its PALM model, explained simply
 
-*What the method does, how it works, and what the evidence says (status 2026-11-26, method freeze v5).
+*What the method does, how it works, and what the evidence says (final version for Paper 1, 2026-11-30;
+method freeze v5).
 Plain words first, then the precise version, then where the simple story breaks down. The formal
 definitions are in `method_spec.md` and `model_dag.md`; this file is the explanation. The held-out numbers
-are in `heldout_v5_results.md`.*
+are in `heldout_v5_results.md`, the comparison with other tools in `comparison_reanalysis_2026-11-26.md`, the
+association test in `association_results.md`.*
+
+**Final method.** The released package contains only the v5 method (`estimator="v5"`, the default; `"diff"` /
+`"ols"` as the fast and covariate settings). The experimental estimators kept in the development repository for
+comparison (v4, direct, unmix-only, per-pair) are not part of it.
 
 **Names.** **program2cell** is the tool (the package, formerly palm-bulk). **PALM** is the Bayesian model at
 its core, which estimates each sample's cell mix. The per-cell-type changes come from calibrated steps built
@@ -212,6 +218,22 @@ same change planted in B, T, NK cells, DC or CD16 monocytes barely moved their e
 threshold do not fix that; only a reference that separates those types better would. Lowering the level to 80%
 added no calls and raised false calls on held-out data (`ptb_sensitivity_2026-11-25.md`).
 
+**Why PALM misses some real changes (power).** Power is the share of real changes (true change ≥ 0.1 on the
+known program) that are called with the right sign. On held-out data it is 0.63–0.66 for PALM, against 0.96 for
+current practice, which calls almost everything, including half of the unchanged pairs. The misses have clear
+causes:
+- **Small cell types.** In Kang, PALM finds the interferon change in monocytes (0.9) and T cells (0.8) but not in
+  B or NK cells (0). Those types are 4% of the reads and their fractions barely vary, so their range is about
+  1.0 wide against 0.3 for monocytes.
+- **Small changes.** Power is 0.70 for true changes of 0.1–0.2, 0.79 for 0.2–0.4 and 0.95 above 0.4.
+- **Shared responses.** When every type responds, splitting the bulk change between them is uncertain, and
+  the range says so.
+- **Honest ranges.** The missed pairs sit just inside the range: the median missed pair has a true change 1.2×
+  the half-width, against 2.1× for called pairs.
+
+So low power is the limit of what bulk data can show, not wasted signal. Held at the same false-call rate as
+PALM (0.022), every other pipeline has equal or lower power (section 8).
+
 **Is it a Bayesian method?** For the cell mix, yes. The per-cell change is a calibrated, spillover-aware
 estimate, because that was both more accurate and more honest on benchmarks with a known answer than the
 model's own posterior (stage 4 intro).
@@ -224,10 +246,13 @@ Without a comparison group there is no disease effect. The question becomes: doe
 follow a clinical measure `z` (bacterial load, severity, cavitation) across patients?
 - Correlating each patient's per-type activity with `z` inherits spillover: in the first McFarland gradient
   test, 63% of unchanged pairs were called.
-- `associate_unmix` puts `z` into the unmixing instead of the 0/1 group. In development this cut false calls to
-  16–17% (McFarland gradient) and 12–24% (COMBAT, COVID only, severity as `z`). The target is ≤ 10%, so this
-  path is **not yet validated**; a pre-registered held-out test (splits 50–59) is planned
-  (`association_section_plan.md`).
+- `associate_unmix` puts `z` into the unmixing instead of the 0/1 group. On its pre-registered held-out test
+  (splits 50–59, 2026-11-30; `association_results.md`) it cut false calls from 0.66–0.75 (InstaPrism +
+  correlation) to 0.12–0.19 on all three primary datasets (McFarland idasanutlin and trametinib gradients,
+  COMBAT COVID severity), ranking pairs as well or better (pooled AUROC +0.04). Both decision rules passed.
+- The cost is power (pooled −0.27), and PALM's own false-call rate stays above 0.10. Say "reduces", not
+  "controls", false associations. On COMBAT single-cell pseudo-bulk (a further check) its ranking was worse
+  than correlation's.
 
 ---
 
@@ -240,8 +265,8 @@ type comes from held-back cells.
 
 **Competitors,** each followed by the usual test: InstaPrism, CIBERSORT, NNLS reallocation, a naive bulk
 score; the cell-type-specific DE tools TOAST and TCA; since 2026-11-26 also bMIND and ENIGMA
-(`comparison_reanalysis_2026-11-26.md`). CIBERSORTx high-resolution mode needs Docker and a licence token and
-has not been run. BLADE has a wrapper but is too slow for the full benchmark.
+(`comparison_reanalysis_2026-11-26.md`). CIBERSORTx high-resolution mode (Docker and a licence token) was left
+out by choice; BLADE did not finish one split in 3 hours and is not reported.
 
 **Scores:** coverage of the 90% ranges (target ≥ 0.90), false calls on unchanged pairs (true change < 0.05),
 share of true effects ≥ 0.1 called with the right sign (power), correlation with the true effects.
@@ -285,6 +310,12 @@ spillover machinery more than the programs. For blood, Kang's recall is the real
 | bMIND + ULM | – | 0.260 | 0.83 |
 | ENIGMA + ULM | – | 0.508 | 0.91 |
 
+**At a matched false-call rate** (each pipeline given an oracle threshold set from the truth, so its false-call
+rate equals PALM's 0.022; `matched_fpr.py`), PALM has the highest power: 0.66, against 0.64 for CIBERSORT +
+score (a tie), 0.51–0.54 for InstaPrism, NNLS, TOAST and bMIND, 0.44–0.46 for ENIGMA and the bulk score, and 0.35
+for TCA. The lead narrows as the allowed rate rises; at 0.10 most pipelines tie with PALM and CIBERSORT + score is
+ahead (0.79 vs 0.71). Only PALM reaches a low false-call rate without an oracle.
+
 Current practice calls a change in about half of the cell types that did not change (31–36% in blood, 68–84% in
 cell lines); its power is high because it calls nearly everything. The PALM module turns any pipeline's fractions
 into calibrated effects (InstaPrism or CIBERSORT fractions + PALM: false calls 0.015–0.026). The cell-type-specific
@@ -304,8 +335,13 @@ transfer to Illumina arrays; every method's fractions were far off (DC 11–32%,
 and every range covered the sorted-cell truth; the other tools made calls, 1–4 of them on unchanged pairs. This
 dataset shows the method fails safe, not that it attributes correctly on arrays.
 
-**In short:** honest on unseen data and on real bulk; far fewer false calls than current practice; power is
-good in cell lines and major blood types, limited for minor blood types and on real bulk.
+**Reproducibility.** A fresh install with the pinned versions (`requirements-lock.txt`, Python 3.12) reproduces
+the held-out results to 1e-10 with identical calls; other library versions give the same conclusions but not
+identical ranges.
+
+**In short:** honest on unseen data and on real bulk; far fewer false calls than current practice and, at the same
+false-call rate, as much power or more; power is good in cell lines and major blood types, limited for minor blood
+types and on real bulk.
 
 ---
 
