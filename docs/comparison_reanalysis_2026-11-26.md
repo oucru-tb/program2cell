@@ -135,3 +135,24 @@ truth, held-out splits 30-39, 7 types x 7 PROGENy programs = 49 pairs. Practice 
   "Coef should be a valid phenotype", TCA non-positive-definite QP) even with fractions floored at 0.001, and on
   4 of 10 offset splits; bMIND fails on 5 raw splits (MIND prior dimension error), ENIGMA on 2 (solver NaN).
   PALM ran on every split.
+
+## C. Reproducibility check (2026-11-30)
+
+I installed the package from a fresh clone into a new Python 3.12 environment with `requirements-lock.txt`,
+then reran Kang split 30 with v5:
+
+- Effects match the stored held-out results to 8e-11, and interval ends to 1.2e-10.
+- The calls are identical.
+
+With unpinned current versions (pandas 2.3, numpy 2.4, jax 0.10):
+
+- Effects differ by up to 0.014 and interval ends by up to 0.10, and some calls flip.
+- The paper's numbers therefore need the lock file. The README says so.
+
+The clean install also turned up two bugs, both fixed in 478ad9d:
+
+- Under pandas 2.x, categorical `groupby` gave NaN reference profiles. It now uses `observed=True` and has a
+  regression test.
+- The tutorial notebook read stale keys.
+
+Tests in the clean environment: 90 passed, 3 skipped.
