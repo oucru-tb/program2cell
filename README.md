@@ -20,6 +20,10 @@ pip install -e ".[sc,progeny]"
 
 Python 3.10 or newer. For an NVIDIA GPU add `pip install "jax[cuda12]"`.
 
+To reproduce the paper's numbers exactly, install the pinned versions first (Python 3.12):
+`pip install -r requirements-lock.txt` then `pip install -e ".[sc,progeny]"`. Newer or older versions of
+JAX, NumPy, SciPy or pandas give the same conclusions but not bit-identical intervals.
+
 ## Usage
 
 ```python

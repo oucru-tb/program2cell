@@ -90,3 +90,19 @@ def test_benchmark_truth_split(world):
     tr, tf = split.truth(inp), full.truth(inp)
     assert np.corrcoef(tr["delta"].ravel(), tf["delta"].ravel())[0, 1] > 0.95      # same target, other half
     assert not np.allclose(tr["delta"], tf["delta"])
+
+
+def test_categorical_obs_columns(world):
+    """Categorical donor / cell-type columns (as read from h5ad) must not create empty groups: with pandas 2.x
+    groupby(observed=False) did, and the reference profiles became NaN (found in a clean install, 2026-11-30)."""
+    table, B, G, types, genes, true = world
+    table = table.relabel(keep_types=types)
+    obs = table.obs.copy()
+    obs["donor_id"] = pd.Categorical(obs["donor_id"], categories=list(obs["donor_id"].unique()) + ["unused_donor"])
+    obs["cell_type"] = pd.Categorical(obs["cell_type"], categories=types + ["unused_type"])
+    tcat = PseudobulkTable(table.counts, list(table.genes), obs)
+    bench = make_benchmark(tcat, cell_types=types, min_cells=30, test_frac=0.5, contrast=("disease", "COVID-19", "HC"),
+                           seed=1)
+    assert np.isfinite(bench.reference.B).all()
+    ref = make_benchmark(table, min_cells=30, test_frac=0.5, contrast=("disease", "COVID-19", "HC"), seed=1).reference
+    np.testing.assert_allclose(bench.reference.B, ref.B)

@@ -181,7 +181,7 @@ def calibration_from_table(table, exclude_donors, cell_types, genes, G, min_cell
                     out[i, j] = np.asarray(X[[pos[q] for q in r.index]].sum(0)).ravel()[gi]
         return out
 
-    wide = obs.pivot_table(index="specimen", columns="cell_type", values="n_cells", aggfunc="sum",
+    wide = obs.pivot_table(index="specimen", columns="cell_type", values="n_cells", aggfunc="sum", observed=True,
                            fill_value=0).reindex(columns=cell_types, fill_value=0)
     spec = obs.drop_duplicates("specimen").set_index("specimen")
     ok = (wide >= min_cells).all(1)

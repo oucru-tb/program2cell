@@ -49,7 +49,7 @@ def plot_cell_type_activity(res, axes=None):
         _, axes = plt.subplots(1, len(groups), figsize=(3.2 * len(groups) + 1.5, 0.45 * len(res.activity_levels) + 1.6),
                                squeeze=False)
         axes = axes[0]
-    mats = [act[act["sample"].isin(ss)].groupby(["cell_type", "program"])["activity"].mean().unstack()
+    mats = [act[act["sample"].isin(ss)].groupby(["cell_type", "program"], observed=True)["activity"].mean().unstack()
             .loc[res.activity_levels, res.inputs.programs] for _, ss in groups]
     lim = max(np.abs(m.values).max() for m in mats) or 1.0
     for ax, (name, _), m in zip(axes, groups, mats):

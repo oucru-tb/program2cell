@@ -66,7 +66,7 @@ class PseudobulkTable:
 
     def cells_wide(self):
         """specimens x cell types table of cell counts."""
-        return self.obs.pivot_table(index="specimen", columns="cell_type", values="n_cells", aggfunc="sum",
+        return self.obs.pivot_table(index="specimen", columns="cell_type", values="n_cells", aggfunc="sum", observed=True,
                                     fill_value=0)
 
 
@@ -133,7 +133,7 @@ def make_benchmark(table, cell_types=None, min_cells=30, n_test=None, test_frac=
         obs = obs[obs["project"].isin(projects)]
     types = sorted(cell_types or obs["cell_type"].unique().tolist())
     obs = obs[obs["cell_type"].isin(types)]
-    wide = obs.pivot_table(index="specimen", columns="cell_type", values="n_cells", aggfunc="sum",
+    wide = obs.pivot_table(index="specimen", columns="cell_type", values="n_cells", aggfunc="sum", observed=True,
                            fill_value=0).reindex(columns=types, fill_value=0)
     spec = obs.drop_duplicates("specimen").set_index("specimen")
     ok = (wide >= min_cells).all(axis=1)
@@ -166,7 +166,7 @@ def make_benchmark(table, cell_types=None, min_cells=30, n_test=None, test_frac=
         if rc.empty:
             raise ValueError("no reference rows for cell type %s" % c)
         prof = []
-        for _, rd in rc.groupby("donor_id"):
+        for _, rd in rc.groupby("donor_id", observed=True):
             s = np.asarray(X[[pos[i] for i in rd.index]].sum(0)).ravel()
             prof.append(s / s.sum())
         B[k] = np.mean(prof, 0)
