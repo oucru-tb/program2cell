@@ -1,0 +1,34 @@
+Association section, held-out splits 50-59 (decision rule: association_section_plan.md section 4)
+
+per row: arm metrics (pooled over splits)
+      dataset      bulk                                 arm  n_splits   fpr  perm_fpr  power  auroc  cov_change
+ mcf_grad_ida assembled                       PALM unmixing        10 0.123     0.017  0.640  0.848       0.795
+ mcf_grad_ida assembled standard (InstaPrism + correlation)        10 0.655     0.102  0.884  0.825         NaN
+ mcf_grad_ida assembled           lab (GSVA + Spearman, BH)        10 0.719     0.029  0.814  0.710         NaN
+mcf_grad_tram assembled                       PALM unmixing        10 0.144     0.076  0.976  0.987       0.860
+mcf_grad_tram assembled standard (InstaPrism + correlation)        10 0.669     0.140  1.000  0.986         NaN
+mcf_grad_tram assembled           lab (GSVA + Spearman, BH)        10 0.964     0.086  0.988  0.879         NaN
+ combat_covid      real                       PALM unmixing        10 0.187     0.047  0.094  0.538       0.871
+ combat_covid      real standard (InstaPrism + correlation)        10 0.748     0.073  0.624  0.447         NaN
+ combat_covid      real           lab (GSVA + Spearman, BH)        10 0.516     0.055  0.581  0.552         NaN
+ combat_covid real_self                       PALM unmixing        10 0.198     0.088  0.271  0.567       0.759
+ combat_covid real_self standard (InstaPrism + correlation)        10 0.612     0.100  0.500  0.369         NaN
+ combat_covid real_self           lab (GSVA + Spearman, BH)        10 0.578     0.000  0.720  0.607         NaN
+ combat_covid        sc                       PALM unmixing        10 0.136     0.098  0.125  0.523       0.829
+ combat_covid        sc standard (InstaPrism + correlation)        10 0.333     0.076  0.583  0.689         NaN
+ combat_covid        sc           lab (GSVA + Spearman, BH)        10 0.388     0.000  0.500  0.595         NaN
+
+decision (PALM unmixing minus standard workflow; 90% two-stage bootstrap: splits, then pairs)
+  mcf_grad_ida  assembled  fpr -0.532 [-0.605, -0.457] H1 pass | auroc +0.023 [-0.044, +0.091] H2 pass | power -0.244 [-0.367, -0.128]
+  mcf_grad_tram assembled  fpr -0.525 [-0.611, -0.438] H1 pass | auroc +0.001 [-0.013, +0.014] H2 pass | power -0.024 [-0.079, +0.000]
+  combat_covid  real       fpr -0.561 [-0.662, -0.457] H1 pass | auroc +0.091 [+0.002, +0.183] H2 pass | power -0.530 [-0.634, -0.426]
+  combat_covid  real_self  fpr -0.414 [-0.512, -0.308] H1 pass | auroc +0.198 [+0.103, +0.287] H2 pass | power -0.229 [-0.339, -0.118]  (further row)
+  combat_covid  sc         fpr -0.197 [-0.294, -0.095] H1 pass | auroc -0.166 [-0.252, -0.078] H2 FAIL | power -0.458 [-0.590, -0.330]  (further row)
+  POOLED (3 primary rows) fpr -0.540 [-0.591, -0.489] H1 pass | auroc +0.039 [+0.001, +0.077] H2 pass | power -0.266 [-0.322, -0.212]
+  secondary: PALM unmixing minus lab workflow, pooled: fpr -0.582 [-0.635, -0.531] | auroc +0.077 [+0.035, +0.125] | power -0.225 [-0.289, -0.156]
+
+N2 (descriptive): null pairs' activity vs other types' true fractions, share p < 0.1 / median |r|
+  mcf_grad_ida  palm       share_p10 0.267  median|r| 0.199  (10 splits)
+  mcf_grad_ida  instaprism share_p10 0.295  median|r| 0.201  (10 splits)
+  mcf_grad_tram palm       share_p10 0.168  median|r| 0.146  (10 splits)
+  mcf_grad_tram instaprism share_p10 0.214  median|r| 0.165  (10 splits)
