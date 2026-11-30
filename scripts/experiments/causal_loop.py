@@ -90,6 +90,8 @@ ESTIMATORS = {"diff": dict(estimator="diff"),
               # 0.67 instead of 0.90; post-hoc sensitivity analysis on already used held-out splits, not a new freeze
               "v5_l80": dict(estimator="v5", level=0.80),
               "v5_l67": dict(estimator="v5", level=0.67),
+              # 2026-12-01 post-hoc check: v5 on PALM-lite fractions where the stored joint NB fits did not converge
+              "v5_lite": dict(estimator="v5", lite=True),
               # plan W2 / E7 (2026-11-12): Student-t deviation prior (nu = 1, Cauchy; nu = 4), routing as v2
               "auto_v5t1": dict(estimator="auto", unmix_kw=dict(robust_nu=1.0)),
               "auto_v5t4": dict(estimator="auto", unmix_kw=dict(robust_nu=4.0)),
@@ -215,11 +217,12 @@ def run(datasets, splits, names):
                 kw = dict(ESTIMATORS[name])
                 if kw.pop("paired", False):
                     kw["groups"] = donors
+                src_, fsrc_ = (dict(engine="lite"), "lite") if kw.pop("lite", False) else (src, fsrc)
                 t0 = time.time()
-                r = pb.program_deconvolution(inp, cal, seed=split, **src, **kw)
+                r = pb.program_deconvolution(inp, cal, seed=split, **src_, **kw)
                 lo, hi = r.effects_interval
                 s = score(r.effects, lo, hi, r.calls, beta, list(inp.cell_types), list(inp.programs), KNOWN.get(dsn))
-                s.update(dataset=dsn, split=split, estimator=name, fractions=fsrc, seconds=time.time() - t0,
+                s.update(dataset=dsn, split=split, estimator=name, fractions=fsrc_, seconds=time.time() - t0,
                          unmixed=",".join(r.info.get("unmix", {}).get("programs", [])),
                          pooled=",".join(r.info.get("unmix", {}).get("pooled", [])),
                          guard=r.info.get("unmix", {}).get("guard"), condition=r.info.get("unmix", {}).get("condition"),

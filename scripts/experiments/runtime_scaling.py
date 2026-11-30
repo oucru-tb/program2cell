@@ -21,6 +21,22 @@ SIZES = [50, 150, 300, 1000]
 SKIP_JOINT_ABOVE = int(os.environ.get("SKIP_JOINT_ABOVE", "1000"))
 
 
+PAPER_JOINT = dict(activity="common", use_m=False, num_warmup=500, num_samples=500, chains=2, target_accept=0.95,
+                   check=False)
+
+
+def _pi_rhat(pi, chains=2):
+    """split R-hat of the fraction draws (draws, N, C), chains stored one after another: max, median, share > 1.05."""
+    D = pi.shape[0] // chains * chains
+    x = pi[:D].reshape(chains, D // chains, -1)
+    h = x.shape[1] // 2
+    s = np.concatenate([x[:, :h], x[:, h:2 * h]], 0)
+    W = s.var(1, ddof=1).mean(0)
+    B = h * s.mean(1).var(0, ddof=1)
+    r = np.sqrt(((h - 1) / h * W + B / h) / np.maximum(W, 1e-300))
+    return dict(max=float(np.nanmax(r)), median=float(np.nanmedian(r)), share_above_1_05=float(np.nanmean(r > 1.05)))
+
+
 def cohort(inp0, Y0, T0, n, seed=0):
     rng = np.random.default_rng(seed + n)
     idx = rng.integers(0, Y0.shape[1], n)
@@ -52,6 +68,19 @@ def run(sizes):
                                                                   estimator="diff", seed=0)))
         if "palm_joint" not in res and n <= SKIP_JOINT_ABOVE:
             steps.append(("palm_joint", lambda: pb.run_palm_fast(inp, likelihood="nb")))
+        if "palm_joint_paper" not in res and n <= SKIP_JOINT_ABOVE:
+            # the settings behind the paper's joint fits (dev_bench BASE + "joint nb"), with convergence recorded
+            def joint_paper():
+                r = pb.run_palm_fast(inp, likelihood="nb", **PAPER_JOINT)
+                try:
+                    res["palm_joint_paper_problems"] = list(r.diagnostics()["problems"]) + (
+                        ["stage 1: %d samples did not reach their mode" % r.draws["stage1"]["n_not_converged"]]
+                        if r.draws["stage1"]["n_not_converged"] else [])
+                except Exception as e:
+                    res["palm_joint_paper_problems"] = "diagnostics failed: %r" % e
+                pi = np.asarray(r.draws["pi"])
+                res["palm_joint_paper_pi_rhat"] = _pi_rhat(pi)
+            steps.append(("palm_joint_paper", joint_paper))
         pi = nnls_fractions(np.asarray(inp.Y, float), np.asarray(inp.B, float))
         for m in ("toast", "tca", "bmind", "enigma"):
             if m not in res:
@@ -73,7 +102,7 @@ def run(sizes):
 def summary():
     rows = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(OUT, "runtime_N*.json")))]
     df = pd.DataFrame(rows).set_index("n").sort_index()
-    cols = [c for c in ("palm_lite_v5", "diff", "palm_joint", "toast", "tca", "bmind", "enigma") if c in df]
+    cols = [c for c in ("palm_lite_v5", "diff", "palm_joint", "palm_joint_paper", "toast", "tca", "bmind", "enigma") if c in df]
     print("wall-clock seconds (threads %s)" % df.threads.iloc[0])
     print(df[cols].astype(float).round(0).to_string())
     # InstaPrism from the held-out benchmark runs (per run, its sample count)

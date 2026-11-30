@@ -1,0 +1,9 @@
+wall-clock seconds (threads 4)
+      palm_lite_v5  diff  palm_joint  toast   tca  bmind  enigma
+n                                                               
+50           148.0   1.0       931.0    8.0   6.0   37.0    20.0
+150          405.0   1.0      3781.0    7.0   6.0   78.0    80.0
+300          881.0   1.0      8638.0    9.0   8.0  166.0   180.0
+1000        2562.0   4.0     40373.0   12.0  10.0  521.0   220.0
+
+InstaPrism, held-out runs: median 59s per run (130 runs)
