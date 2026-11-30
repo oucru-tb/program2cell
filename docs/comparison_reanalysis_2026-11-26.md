@@ -156,3 +156,48 @@ The clean install also turned up two bugs, both fixed in 478ad9d:
 - The tutorial notebook read stale keys.
 
 Tests in the clean environment: 90 passed, 3 skipped.
+
+## D. Power at a matched false-call rate (2026-11-30, post-hoc)
+
+`scripts/experiments/matched_fpr.py`; benchmarks/dev/matched_fpr/. Held-out splits 30-39, all 13 datasets, no refits.
+
+The question is whether the other pipelines' higher power only reflects their looser thresholds. Every
+pipeline, PALM included, gets an **oracle threshold** chosen from the truth: per dataset, the threshold that
+gives the target null-call rate (pooled over splits).
+
+- Ranking statistic: −log10 p of the pipeline's own test (t-test on per-type activity, or ULM of the gene log
+  fold changes). For PALM it is |effect| over the distance to the interval bound on the side of 0, so a value
+  above 1 is exactly PALM's call.
+- Power is right-sign calls on known-program pairs with |true change| ≥ 0.1, over the 7 datasets with a known
+  program.
+- Check: at their own thresholds, the recomputed calls match the stored calls on all 130 splits, for PALM and
+  for the other tools.
+- A user cannot set an oracle threshold, so this setup favours badly calibrated pipelines. It measures only
+  how well a pipeline's statistic ranks real changes above null ones.
+
+Power, and PALM minus each pipeline [95% bootstrap CI over dataset × split]:
+
+| Pipeline | at 0.022 (PALM's own rate) | | at 0.05 | | at 0.10 | |
+|---|---|---|---|---|---|---|
+| **PALM (v5)** | **0.66** | | 0.70 | | 0.71 | |
+| InstaPrism + score | 0.54 | +0.12 [+0.04, +0.21] | 0.65 | +0.05 [−0.03, +0.13] | 0.74 | −0.02 [−0.10, +0.06] |
+| CIBERSORT + score | 0.64 | +0.02 [−0.06, +0.11] | 0.76 | −0.07 [−0.14, +0.01] | 0.79 | **−0.08 [−0.15, −0.02]** |
+| NNLS + score | 0.51 | +0.15 [+0.08, +0.22] | 0.61 | +0.10 [+0.03, +0.18] | 0.71 | +0.01 [−0.08, +0.08] |
+| Bulk score | 0.44 | +0.22 [+0.11, +0.34] | 0.59 | +0.12 [+0.03, +0.22] | 0.66 | +0.06 [−0.02, +0.15] |
+| TOAST + ULM | 0.52 | +0.15 [+0.06, +0.24] | 0.62 | +0.09 [+0.01, +0.17] | 0.72 | −0.00 [−0.09, +0.09] |
+| TCA + ULM | 0.35 | +0.32 [+0.23, +0.40] | 0.42 | +0.29 [+0.22, +0.36] | 0.55 | +0.17 [+0.10, +0.25] |
+| bMIND + ULM | 0.54 | +0.13 [+0.04, +0.22] | 0.67 | +0.05 [−0.02, +0.12] | 0.72 | +0.01 [−0.07, +0.08] |
+| ENIGMA + ULM | 0.46 | +0.19 [+0.10, +0.27] | 0.57 | +0.12 [+0.05, +0.19] | 0.68 | +0.03 [−0.06, +0.11] |
+
+What it shows:
+
+- **At PALM's own false-call rate (0.022), PALM has the highest power.** It beats 7 of the 8 pipelines by
+  0.12–0.32. It ties with CIBERSORT + score (+0.02, CI includes 0).
+- The other pipelines' high power at their usual thresholds (0.85–0.96) comes from calling null pairs at
+  0.10–0.58. When thresholds are matched, the advantage is gone.
+- PALM's lead narrows as the allowed false-call rate rises. At 0.10 most pipelines tie with PALM, and
+  CIBERSORT + score is ahead (−0.08 [−0.15, −0.02]). TCA is behind PALM at every rate.
+- The result also needs the oracle. Without it no other pipeline lands at a low false-call rate, because
+  their own thresholds give 0.10–0.58. PALM reaches 0.022 with its calibrated interval and no tuning.
+- Wording for the paper: "at a matched false-call rate PALM's power is as high as or higher than every
+  alternative's, and PALM reaches that rate without an oracle threshold". Do not write "higher than all".
