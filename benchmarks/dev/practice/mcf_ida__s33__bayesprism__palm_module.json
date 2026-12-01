@@ -1,0 +1,1 @@
+[{"cov": 0.9523809523809523, "r": 0.9373323707690544, "rmse": 0.05479698345205999, "width": 0.2261762720014057, "r_t": 0.9373323707690544, "calls": 9, "fpr_null": 0.0, "auroc": 1.0, "tpr": 1.0, "fpr": 0.3333333333333333, "tpr_t": 1.0, "cov_known": 1.0, "dataset": "mcf_ida", "split": 33, "method": "bayesprism", "kind": "palm_module", "rule": "palm", "seconds": 165.35112929344177}]

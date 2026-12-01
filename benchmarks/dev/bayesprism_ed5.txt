@@ -21,3 +21,12 @@ COMBAT (sepsis vs HV, offset bulk, BH 0.1, per split): BayesPrism + t-test 34.9 
 
 Reading: BayesPrism and InstaPrism are interchangeable for cell-type program effects (InstaPrism is a fast
 approximation of the same model); nothing in the comparison with PALM depends on using InstaPrism.
+
+Standard workflow and PALM module (practice_vs_palm.py, same 50 splits; dataset means, then mean over 5 datasets):
+                                      coverage  false calls  power (own threshold)
+  BayesPrism + score + t-test (BH 0.1)  0.358      0.646        1.000
+  InstaPrism + score + t-test (BH 0.1)  0.355      0.636        1.000
+  BayesPrism fractions + PALM module    0.957      0.026        0.713
+  InstaPrism fractions + PALM module    0.959      0.027        0.762
+The PALM module makes BayesPrism's fractions as safe as PALM's own (false calls 0.026); the t-test workflow calls
+about two thirds of the unchanged pairs with either engine.

@@ -1,0 +1,1 @@
+[{"cov": 1.0, "r": 0.7392865520674817, "rmse": 0.013486197123457123, "width": 0.0946115055415229, "r_t": NaN, "calls": 0, "fpr_null": 0.0, "dataset": "zhang", "split": 30, "method": "bayesprism", "kind": "palm_module", "rule": "palm", "seconds": 84.11711168289185}]

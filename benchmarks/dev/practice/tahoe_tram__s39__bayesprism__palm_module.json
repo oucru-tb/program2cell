@@ -1,0 +1,1 @@
+[{"cov": 1.0, "r": 0.8342413202982775, "rmse": 0.0579536484924018, "width": 0.3782979293930641, "r_t": 0.8342413202982775, "calls": 6, "fpr_null": 0.0, "auroc": NaN, "tpr": 0.6666666666666666, "fpr": NaN, "tpr_t": 0.6666666666666666, "cov_known": 1.0, "dataset": "tahoe_tram", "split": 39, "method": "bayesprism", "kind": "palm_module", "rule": "palm", "seconds": 241.186181306839}]

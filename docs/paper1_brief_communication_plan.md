@@ -104,7 +104,7 @@ from the main text in one clause.
 | ST 3 | fraction accuracy per dataset (McFarland: InstaPrism slightly better) | mixed |
 | ST 4 | runtime and scaling: PALM v5f 148 / 405 / 881 / 2562 s at N = 50 / 150 / 300 / 1000 (~2.5 s per sample); TOAST/TCA ~10 s; bMIND/ENIGMA 4–9 min at N = 1000; InstaPrism ~1 min; BayesPrism ~24 min per split (4 cores; ~30x InstaPrism) | supporting |
 | ST 5 | v5 with joint fractions vs v5f on Kang, Zhang, McFarland (the frozen rows; post-hoc engine change) | transparency |
-| ED 5 | BayesPrism vs InstaPrism (same model; 50 held-out splits + COMBAT): effect r 0.853 vs 0.852, matched-rate power 0.65 vs 0.66, COMBAT 34.9 vs 38.0 calls; interchangeable (`benchmarks/dev/bayesprism_ed5.txt`) | reviewer pre-emption |
+| ED 5 | BayesPrism vs InstaPrism (same model; 50 held-out splits + COMBAT): effect r 0.853 vs 0.852, matched-rate power 0.65 vs 0.66, COMBAT 34.9 vs 38.0 calls; t-test false calls 0.65 vs 0.64, with the PALM module 0.026 vs 0.027; interchangeable (`benchmarks/dev/bayesprism_ed5.txt`) | reviewer pre-emption |
 | ED 6 | informative non-calls per dataset (share of non-calls ruling out a change ≥ 0.2; wrong 0-2.1%) | supporting |
 | Supp. note 1 | Berry 2010 microarray: reference does not transfer, every method fails; PALM makes no false calls | negative |
 | Supp. note 2 | PTB sensitivity: lower levels add no power, raise false calls | negative |
