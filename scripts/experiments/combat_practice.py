@@ -17,10 +17,13 @@ import program2cell as pb
 from program2cell.compare.activity import effects_from_logfc
 from program2cell.compare.methods import nnls_fractions
 from program2cell.compare.base import run_command, find_rscript, safe_names
-from practice_vs_palm import ulm_p, bh
+from practice_vs_palm import ulm_p, bh, practice_test
 
 OUT = os.path.join(ROOT, "benchmarks", "dev", "combat_practice")
 METHODS = ["toast", "tca", "bmind", "enigma"]
+# standard workflow (added 2026-12-01): deconvolution -> per-type program activity -> t-test (practice_vs_palm C1)
+DECONV = ["instaprism", "bayesprism"]
+ALL = METHODS + DECONV
 BULKS = ["real", "real_offset"]
 
 
@@ -38,6 +41,21 @@ def run_csde(method, inp, bulk, T, pi, wd):
     lfc = pd.read_csv(os.path.join(wd, "logfc.csv"), index_col=0).rename(columns=back)
     lfc = lfc.reindex(index=list(inp.genes), columns=list(inp.cell_types)).values.T
     return effects_from_logfc(lfc, inp), ulm_p(lfc, np.asarray(inp.Gmat))
+
+
+def run_deconv(method, b, inp, Y, T, wd):
+    """InstaPrism / BayesPrism on the reference donors' pseudo-bulk rows (as dev_bench), then a Welch t-test of
+    each type's program activity (one specimen per test person). Returns effects, p (C, P)."""
+    from program2cell import compare
+    rr = b.reference_rows
+    data = compare.CompareData(bulk=Y, sc_counts=rr["counts"], sc_genes=b.reference.genes, sc_cell_types=rr["cell_types"],
+                               sc_donors=rr["donors"], inputs=inp, programs=cl.db._programs(pb, "progeny7"),
+                               treatment=b.treatment, workdir=wd)
+    res, err = compare.run_method(method, data, n_cores=4, max_cells_per_type=1000)
+    if res is None:
+        raise RuntimeError(err)
+    eff, _, _, p = practice_test(np.asarray(res.activity), T, np.asarray(Y.columns).astype(str))
+    return eff, p
 
 
 def cscore(e, calls, b):
@@ -60,7 +78,7 @@ def run(splits, contrast="sepsis"):
     for split in splits:
         f = os.path.join(OUT, "%s__s%d.json" % (contrast, split))
         old = json.load(open(f)) if os.path.exists(f) else {}
-        if old and all(m in old.get(n, {}) for n in BULKS for m in METHODS):
+        if old and all(m in old.get(n, {}) for n in BULKS for m in ALL):
             continue
         b = make_benchmark(table, cell_types=cr.TYPES, min_cells=20, seed=split, truth_split=True,
                            contrast=("arm", "T", "C"), n_test=cr.CONTRASTS[contrast][2])
@@ -80,11 +98,11 @@ def run(splits, contrast="sepsis"):
             beta = np.asarray(pb.core.contrast(T)(b.truth(inp)["delta"]))
             pi = nnls_fractions(np.asarray(inp.Y, float), np.asarray(inp.B, float))
             res = old.get(name, dict(beta=beta.tolist()))
-            for m in [m for m in METHODS if m not in res]:
+            for m in [m for m in ALL if m not in res]:
                 t0 = time.time()
+                wd = os.path.join(ROOT, "benchmarks", "dev", "work", "combat", "s%d" % split, name, m)
                 try:
-                    eff, p = run_csde(m, inp, Y, T, pi, os.path.join(ROOT, "benchmarks", "dev", "work", "combat",
-                                                                     "s%d" % split, name, m))
+                    eff, p = (run_deconv(m, b, inp, Y, T, wd) if m in DECONV else run_csde(m, inp, Y, T, pi, wd))
                 except Exception as e:
                     print("[%s] s%d %s %s FAILED %s" % (time.strftime("%H:%M"), split, name, m, str(e)[-300:]), flush=True)
                     continue
@@ -115,7 +133,7 @@ def summary(contrast="sepsis", splits=None):
             if v5 is not None:
                 s = v5[name]["v5"]
                 rows.append(dict(split=o["split"], bulk=name, method="palm_v5", rule="palm", **{k: s.get(k) for k in keys}))
-            for m in METHODS:
+            for m in ALL:
                 if m in o.get(name, {}):
                     for rule in ("p10", "bh10"):
                         rows.append(dict(split=o["split"], bulk=name, method=m, rule=rule, **o[name][m][rule]))

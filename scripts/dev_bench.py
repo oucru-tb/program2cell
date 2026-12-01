@@ -144,6 +144,7 @@ PRESETS = {
 }
 BASELINES = ["naive", "reallocation", "oracle realloc"]
 COMPETITOR_KW = {"instaprism": dict(n_cores=8, max_cells_per_type=1000),
+                 "bayesprism": dict(n_cores=4, max_cells_per_type=1000),
                  "cellgeometry": dict(max_cells_per_type=5000),
                  "blade": dict(grid="small", n_jobs=8)}
 _CELLS = {}

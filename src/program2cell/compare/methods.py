@@ -196,6 +196,34 @@ def instaprism(data, n_cores=4, max_cells_per_type=1000, activity="delta", rscri
     return _finish("instaprism", data, frac, Z, activity, t0, notes="%d reference cells" % len(cells))
 
 
+# ---- BayesPrism (R) -----------------------------------------------------------------------
+def bayesprism(data, n_cores=8, max_cells_per_type=1000, activity="delta", rscript=None, timeout=None):
+    """BayesPrism (Chu et al. 2022): Gibbs sampling of each sample's per-type expression given a
+    single-cell reference. Needs R with BayesPrism (github Danko-Lab/BayesPrism). Same inputs as
+    `instaprism` (cell states = cell types, same cells, no gene cleanup), so the two differ only in the
+    solver. Fractions: final theta; per-type expression: posterior mean Z (get.exp)."""
+    rs = rscript or find_rscript()
+    if not rs:
+        raise MethodUnavailable("Rscript not found (set PALM_RSCRIPT or add R to PATH)")
+    t0 = time.time()
+    d = data.method_dir("bayesprism")
+    cells = data.subsample_cells(max_cells_per_type)
+    _write_sc_mtx(data, d, cells)
+    fwd, back = safe_names(data.inputs.cell_types, "ct")
+    pd.Series([fwd[c] for c in data.sc_cell_types[cells]]).to_csv(os.path.join(d, "sc_labels.txt"),
+                                                                  index=False, header=False)
+    _write_bulk(data, os.path.join(d, "bulk_counts.csv"))
+    run_command(_as_cmd(rs) + [os.path.join(HERE, "R", "run_bayesprism.R"), d, n_cores], d, "bayesprism", timeout)
+    theta = pd.read_csv(os.path.join(d, "theta.csv"), index_col=0).rename(columns=back)
+    used = pd.read_csv(os.path.join(d, "genes_used.txt"), header=None)[0].tolist()
+    frac = theta.reindex(index=data.inputs.samples, columns=data.inputs.cell_types).values
+    frac = to_modelled_read_fractions(frac, data, used)
+    per_type = {name: pd.read_csv(os.path.join(d, "Z_%s.csv" % code), index_col=0)
+                for code, name in back.items() if os.path.exists(os.path.join(d, "Z_%s.csv" % code))}
+    Z = _align_type_expression(per_type, data)
+    return _finish("bayesprism", data, frac, Z, activity, t0, notes="%d reference cells" % len(cells))
+
+
 # ---- cellGeometry (R) ---------------------------------------------------------------------
 def cellgeometry(data, arith_mean=True, use_filter=False, npass=1, nsubclass=25, max_cells_per_type=None,
                  activity="realloc", rscript=None, timeout=None):
@@ -498,7 +526,7 @@ def tca(data, fractions=None, **kw):
 
 
 METHODS = dict(palm=palm, palm_fast=palm_fast, naive_two_step=naive_two_step, reallocation=reallocation,
-               instaprism=instaprism,
+               instaprism=instaprism, bayesprism=bayesprism,
                cellgeometry=cellgeometry, cibersort=cibersort,
                cibersortx=cibersortx, blade=blade, toast=toast, tca=tca, bmind=bmind, enigma=enigma)
 

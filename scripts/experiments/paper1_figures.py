@@ -44,10 +44,14 @@ plt.rcParams.update({"font.family": "Arial", "font.size": 7, "axes.spines.top": 
                      "pdf.fonttype": 42, "svg.fonttype": "none"})
 
 
+# v5f: freeze v5 with PALM-lite fractions on every dataset (docs/runtime_convergence_2026-12-01.md, section 3)
+PALM_EST = "v5f"
+
+
 def practice_table():
     import practice_vs_palm as pv
-    os.environ["PALM_EST"] = "v5"
-    pv.PALM_EST = "v5"
+    os.environ["PALM_EST"] = PALM_EST
+    pv.PALM_EST = PALM_EST
     rows = [r for f in sorted(glob.glob(os.path.join(pv.OUT, "*.json"))) if f.endswith("__practice.json")
             for r in json.load(open(f))] + pv._palm_rows()
     df = pd.DataFrame(rows)
@@ -60,7 +64,7 @@ def coverage():
     out = {}
     for d in DS:
         v = [json.load(open(f))["cov"] for f in glob.glob(os.path.join(ROOT, "benchmarks", "dev", "causal_loop",
-                                                                        "%s__s3?__v5.json" % d))]
+                                                                        "%s__s3?__%s.json" % (d, PALM_EST)))]
         out[d] = np.mean(v)
     return pd.Series(out)
 

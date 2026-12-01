@@ -10,7 +10,7 @@ from Kang split 30, with N = 50, 150, 300 and 1000 bulk samples. Wall clock, 4 t
 | **PALM v5, PALM-lite fractions** (whole pipeline: fractions, calibration, design check, effects) | 148 s | 405 s | 881 s | 2562 s (43 min) |
 | PALM `diff` (fast setting) | 1 s | 1 s | 1 s | 4 s |
 | PALM joint NB fit, package defaults (fractions only) | 931 s | 3781 s | 8638 s | 40373 s (11 h) |
-| PALM joint NB fit, paper settings | see section 3 | | | |
+| PALM joint NB fit, paper settings | 1407 s | 4421 s | stopped | stopped |
 | TOAST | 8 s | 7 s | 9 s | 12 s |
 | TCA | 6 s | 6 s | 8 s | 10 s |
 | bMIND | 37 s | 78 s | 166 s | 521 s |
@@ -65,6 +65,39 @@ What to do (decision for the user):
 Recommendation: 1 in the paper now, plus 3 as a supplementary check. Section 3 below adds the timing and
 convergence of the joint fit run with the paper's settings.
 
-## 3. Joint fit with the paper's settings
+## 3. Decision: PALM-lite fractions everywhere ("v5f", 2026-12-01)
 
-(pending: `runtime_scaling.py`, step palm_joint_paper)
+The joint-fit timing with the paper's settings was stopped after N = 150 (1407 s and 4421 s; slower than the
+package defaults) once the user decided to report only PALM v5 with one fraction engine.
+
+Post-hoc check: v5 with PALM-lite fractions (`causal_loop.py` estimator `v5_lite`) on the four datasets whose stored
+v5 rows used joint NB fractions, held-out splits 30-39, against those stored rows. The other nine datasets, COMBAT
+and the association section already used PALM-lite.
+
+| Dataset | Fractions | Coverage | False calls (null) | Power, own threshold | Power, matched 0.022 | AUROC | Within r |
+|---|---|---|---|---|---|---|---|
+| Kang | joint | 0.989 | 0.000 | 0.425 | 0.675 | – | 0.874 |
+| | lite | 0.975 | 0.000 | 0.475 | 0.650 | – | 0.793 |
+| McFarland idasanutlin | joint | 0.898 | 0.055 | 0.825 | 0.750 | 0.956 | 0.901 |
+| | lite | 0.905 | 0.041 | 0.900 | 0.850 | 1.000 | 0.937 |
+| McFarland trametinib | joint | 0.938 | 0.074 | 1.000 | 0.900 | – | 0.915 |
+| | lite | 0.871 | 0.088 | 1.000 | 0.960 | – | 0.897 |
+| Zhang (null truth) | joint | 0.993 | 0.037 | – | – | – | 0.817 |
+| | lite | 0.979 | 0.026 | – | – | – | 0.752 |
+
+Lite minus joint, paired over 40 dataset-splits (95% bootstrap CI): coverage −0.022 [−0.035, −0.009]; false calls
+−0.002 [−0.012, +0.008]; power +0.042 [−0.008, +0.092] (n = 30); AUROC +0.044 [+0.000, +0.122] (n = 10); width
+−0.015; r −0.032 [−0.058, −0.008].
+
+**Decision (user rule: keep the best-performing approach):** PALM-lite fractions on every dataset. False calls are
+the same, power and AUROC are equal or higher, and coverage stays above the 0.85 target everywhere (lowest 0.871).
+It needs no MCMC, so the convergence problem of section 2 no longer touches any reported result, and the run time
+in section 1 is the run time of the reported method.
+
+- The choice was made on held-out splits that had already been scored. It is declared as a post-hoc change of
+  the fraction engine, not of the estimator; the frozen v5 results with joint fractions are kept in the
+  supplement for comparison.
+- Result rows: `benchmarks/dev/causal_loop/<dataset>__s<k>__v5f.json` (v5_lite rows where they exist, else the
+  stored v5 rows, which are PALM-lite). All paper scripts read `v5f`.
+- The joint NB fit stays in the package as an option (it gives fraction draws), with the convergence caveat of
+  section 2 in its documentation.

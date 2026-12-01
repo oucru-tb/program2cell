@@ -31,7 +31,8 @@ DEV = os.path.join(ROOT, "benchmarks", "dev")
 # dev_bench rows with per-sample activity (file stem -> row prefix in the npz)
 PALM_EST = os.environ.get("PALM_EST", "auto_m")
 ACTIVITY = {"naive": "model", "reallocation": "model", "cibersort": "model", "cellgeometry": "model",
-            "cellgeometry_cells": "model", "instaprism": "model", "instaprism_cells": "model", "blade": "model"}
+            "cellgeometry_cells": "model", "instaprism": "model", "instaprism_cells": "model", "blade": "model",
+            "bayesprism": "model"}   # bayesprism added 2026-12-01 (reviewer pre-emption)
 CSDE = ("toast", "tca", "bmind", "enigma")      # bmind / enigma added 2026-11-26
 
 

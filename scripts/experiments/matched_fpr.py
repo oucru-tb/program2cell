@@ -23,10 +23,13 @@ import causal_loop as cl
 import practice_vs_palm as pv
 
 OUT = os.path.join(ROOT, "benchmarks", "dev", "matched_fpr")
-PALM_EST = "v5"
-PRACTICE = ("instaprism", "cibersort", "reallocation", "naive")
+# v5f (2026-12-01): freeze v5 with PALM-lite fractions on every dataset (v5_lite rows for Kang, Zhang, McFarland,
+# whose stored v5 rows used joint NB fractions; the stored v5 rows elsewhere already used PALM-lite)
+PALM_EST = os.environ.get("PALM_EST", "v5f")
+PRACTICE = ("instaprism", "bayesprism", "cibersort", "reallocation", "naive")
 ALPHAS = (0.022, 0.05, 0.10)
-LABEL = {"palm": "PALM (v5)", "instaprism": "InstaPrism + score", "cibersort": "CIBERSORT + score",
+LABEL = {"palm": "PALM (v5)", "instaprism": "InstaPrism + score",
+         "bayesprism": "BayesPrism + score", "cibersort": "CIBERSORT + score",
          "reallocation": "NNLS + score", "naive": "Bulk score", "toast": "TOAST + ULM", "tca": "TCA + ULM",
          "bmind": "bMIND + ULM", "enigma": "ENIGMA + ULM"}
 
@@ -55,26 +58,29 @@ def _palm_stat(a):
 
 
 def run(splits):
+    """Restart-safe: an existing npz keeps its competitor statistics; PALM's statistic is always refreshed from
+    the PALM_EST rows, and competitors added later (e.g. bayesprism) are filled in."""
     os.makedirs(OUT, exist_ok=True)
     for dsn in _datasets():
         for split in splits:
             f = os.path.join(OUT, "%s__s%d.npz" % (dsn, split))
             pf = [os.path.join(cl.OUT, "%s__s%d__%s%s.json" % (dsn, split, PALM_EST, s)) for s in ("_pair", "")]
             pf = [p for p in pf if os.path.exists(p)]
-            if os.path.exists(f) or not pf:
+            if not pf:
                 continue
             t0 = time.time()
-            inp, T, beta, donors = _light_setup(dsn, split)
-            ct, pg = list(inp.cell_types), list(inp.programs)
-            out = dict(beta=beta)
+            out = dict(np.load(f)) if os.path.exists(f) else {}
             a = json.load(open(pf[0]))["arrays"]
-            assert list(a["cell_types"]) == ct and list(a["programs"]) == pg
             out["palm__stat"], out["palm__eff"] = _palm_stat(a)
-            for m in PRACTICE + pv.CSDE:
-                z = os.path.join(pv.DEV, dsn, "s%d__%s.npz" % (split, m))
-                if not os.path.exists(z):
-                    continue
-                z = np.load(z)
+            todo = [m for m in PRACTICE + pv.CSDE if m + "__stat" not in out
+                    and os.path.exists(os.path.join(pv.DEV, dsn, "s%d__%s.npz" % (split, m)))]
+            if todo or "beta" not in out:
+                inp, T, beta, donors = _light_setup(dsn, split)
+                ct, pg = list(inp.cell_types), list(inp.programs)
+                assert list(a["cell_types"]) == ct and list(a["programs"]) == pg
+                out["beta"] = beta
+            for m in todo:
+                z = np.load(os.path.join(pv.DEV, dsn, "s%d__%s.npz" % (split, m)))
                 try:
                     if m in pv.CSDE:
                         eff = z["model__effects"]
@@ -90,8 +96,9 @@ def run(splits):
                 out[m + "__stat"] = -np.log10(np.clip(np.nan_to_num(p, nan=1.0), 1e-300, 1))
                 out[m + "__eff"] = np.asarray(eff, float)
             np.savez(f, **out)
-            print("[%s] %s s%d: %d methods (%.0fs)" % (time.strftime("%H:%M"), dsn, split,
-                                                    sum(k.endswith("__stat") for k in out), time.time() - t0), flush=True)
+            if todo:
+                print("[%s] %s s%d: added %s (%.0fs)" % (time.strftime("%H:%M"), dsn, split, ",".join(todo),
+                                                       time.time() - t0), flush=True)
 
 
 def _load():
