@@ -1,0 +1,112 @@
+COMBAT sepsis vs healthy, real bulk, held-out splits 30-39 (BH q < 0.1; PALM: interval excludes 0)
+
+True changes (single-cell truth, mean over splits, |beta| >= 0.1):
+   CD14 Mono  NFkB     beta -0.27 (sd 0.02)
+   DC         NFkB     beta -0.13 (sd 0.02)
+   DC         TGFb     beta +0.13 (sd 0.01)
+   DC         Hypoxia  beta +0.13 (sd 0.01)
+   DC         TNFa     beta +0.27 (sd 0.02)
+   CD14 Mono  TNFa     beta +0.28 (sd 0.02)
+
+== bulk: real
+method                 splits calls/split recurrent false recurrent true
+PALM v5                    10        0.8              0              0
+InstaPrism + t-test        10       30.2             28              2
+BayesPrism + t-test        10       20.0             18              2
+bMIND                       5       19.6             14              2
+ENIGMA                      8       20.1             19              0
+
+  recurrent false findings (called in >= half the splits; truth small or opposite):
+   B          Hypoxia  truth +0.05 | InstaPrism + t-test up 50% | PALM calls 0% (est +0.00)
+   B          JAK-STAT truth -0.03 | BayesPrism + t-test up 50%, bMIND down 60%, ENIGMA up 62%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.06)
+   B          MAPK     truth +0.06 | BayesPrism + t-test down 60%, InstaPrism + t-test down 100% | PALM calls 20% (est -0.39)
+   B          NFkB     truth -0.01 | InstaPrism + t-test down 90% | PALM calls 0% (est -0.00)
+   B          TNFa     truth -0.02 | InstaPrism + t-test up 100% | PALM calls 0% (est +0.04)
+   B          p53      truth -0.01 | ENIGMA down 50% | PALM calls 0% (est +0.05)
+   CD14 Mono  Hypoxia  truth +0.07 | BayesPrism + t-test down 90%, InstaPrism + t-test down 100% | PALM calls 10% (est -0.13)
+   CD14 Mono  JAK-STAT truth -0.03 | bMIND up 100% | PALM calls 0% (est -0.00)
+   CD14 Mono  MAPK     truth -0.04 | BayesPrism + t-test down 100%, bMIND down 100%, ENIGMA down 100%, InstaPrism + t-test down 100% | PALM calls 0% (est -0.02)
+   CD14 Mono  NFkB     truth -0.25 | bMIND up 100% | PALM calls 0% (est -0.03)
+   CD14 Mono  p53      truth -0.12 | ENIGMA up 88% | PALM calls 40% (est -0.12)
+   CD16 Mono  Hypoxia  truth +0.04 | BayesPrism + t-test down 100%, ENIGMA down 62%, InstaPrism + t-test down 100% | PALM calls 0% (est -0.06)
+   CD16 Mono  JAK-STAT truth +0.03 | bMIND up 100% | PALM calls 0% (est +0.00)
+   CD16 Mono  MAPK     truth -0.01 | ENIGMA up 100% | PALM calls 0% (est -0.02)
+   CD16 Mono  TGFb     truth +0.05 | InstaPrism + t-test down 60% | PALM calls 0% (est -0.01)
+   CD16 Mono  TNFa     truth +0.03 | bMIND up 100% | PALM calls 0% (est -0.04)
+   CD16 Mono  p53      truth -0.00 | ENIGMA down 88%, InstaPrism + t-test down 60% | PALM calls 0% (est -0.06)
+   CD4 T      JAK-STAT truth +0.03 | BayesPrism + t-test up 100%, bMIND up 100%, ENIGMA up 50%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.03)
+   CD4 T      MAPK     truth +0.04 | BayesPrism + t-test down 60%, ENIGMA up 100%, InstaPrism + t-test down 100% | PALM calls 0% (est +0.02)
+   CD4 T      NFkB     truth +0.04 | BayesPrism + t-test down 100%, bMIND up 100%, InstaPrism + t-test down 100% | PALM calls 0% (est +0.01)
+   CD4 T      TGFb     truth -0.04 | InstaPrism + t-test down 50% | PALM calls 10% (est -0.15)
+   CD4 T      TNFa     truth -0.01 | BayesPrism + t-test up 70%, bMIND up 100%, InstaPrism + t-test up 100% | PALM calls 0% (est -0.01)
+   CD4 T      p53      truth -0.03 | BayesPrism + t-test up 80%, ENIGMA down 62%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.03)
+   CD8 T      Hypoxia  truth +0.06 | ENIGMA down 50% | PALM calls 0% (est -0.02)
+   CD8 T      JAK-STAT truth +0.03 | BayesPrism + t-test up 100%, bMIND up 100%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.06)
+   CD8 T      MAPK     truth +0.01 | BayesPrism + t-test down 70%, ENIGMA up 88%, InstaPrism + t-test down 100% | PALM calls 0% (est -0.06)
+   CD8 T      NFkB     truth +0.02 | BayesPrism + t-test down 50%, InstaPrism + t-test down 90% | PALM calls 0% (est +0.01)
+   CD8 T      TGFb     truth -0.01 | InstaPrism + t-test down 50% | PALM calls 0% (est -0.09)
+   CD8 T      TNFa     truth -0.02 | InstaPrism + t-test up 80% | PALM calls 0% (est +0.00)
+   CD8 T      p53      truth -0.02 | ENIGMA down 62%, InstaPrism + t-test up 90% | PALM calls 0% (est +0.09)
+   DC         JAK-STAT truth +0.03 | bMIND up 100% | PALM calls 0% (est +0.03)
+   DC         MAPK     truth +0.03 | BayesPrism + t-test down 80%, ENIGMA up 88%, InstaPrism + t-test down 100% | PALM calls 0% (est -0.04)
+   DC         p53      truth +0.01 | BayesPrism + t-test up 60%, ENIGMA down 100%, InstaPrism + t-test up 90% | PALM calls 0% (est +0.02)
+   NK         Hypoxia  truth +0.03 | BayesPrism + t-test down 100%, ENIGMA up 88%, InstaPrism + t-test down 100% | PALM calls 0% (est -0.07)
+   NK         JAK-STAT truth +0.02 | bMIND up 100%, ENIGMA up 100% | PALM calls 0% (est +0.03)
+   NK         MAPK     truth +0.04 | ENIGMA down 88% | PALM calls 0% (est -0.01)
+   NK         NFkB     truth +0.02 | bMIND up 100% | PALM calls 0% (est +0.00)
+   NK         TGFb     truth -0.01 | BayesPrism + t-test down 90%, InstaPrism + t-test down 90% | PALM calls 0% (est -0.05)
+   NK         TNFa     truth -0.02 | bMIND up 100%, InstaPrism + t-test down 60% | PALM calls 0% (est -0.03)
+   NK         p53      truth -0.03 | BayesPrism + t-test up 90%, ENIGMA up 75%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.01)
+
+== bulk: real_offset
+method                 splits calls/split recurrent false recurrent true
+PALM v5                    10        1.8              1              2
+InstaPrism + t-test        10       38.0             34              4
+BayesPrism + t-test        10       34.9             32              3
+TOAST                       6        3.0              3              0
+TCA                         6        8.3             13              1
+bMIND                      10       23.9             23              1
+ENIGMA                     10       15.9             14              1
+
+  recurrent false findings (called in >= half the splits; truth small or opposite):
+   B          Hypoxia  truth +0.03 | BayesPrism + t-test up 100%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.01)
+   B          JAK-STAT truth -0.03 | BayesPrism + t-test up 100%, ENIGMA down 70%, InstaPrism + t-test up 100%, TOAST up 50% | PALM calls 0% (est +0.14)
+   B          MAPK     truth +0.06 | ENIGMA down 80%, InstaPrism + t-test down 60% | PALM calls 0% (est -0.20)
+   B          TGFb     truth -0.05 | ENIGMA down 50%, TCA up 50% | PALM calls 0% (est -0.17)
+   B          TNFa     truth -0.00 | BayesPrism + t-test up 100%, bMIND down 50%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.03)
+   B          p53      truth -0.01 | bMIND down 80%, InstaPrism + t-test up 100%, TCA up 50% | PALM calls 0% (est +0.05)
+   CD14 Mono  JAK-STAT truth -0.03 | BayesPrism + t-test up 100%, bMIND down 50%, ENIGMA down 100%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.12)
+   CD14 Mono  MAPK     truth -0.04 | BayesPrism + t-test down 100%, bMIND down 100%, ENIGMA down 100%, InstaPrism + t-test down 100% | PALM calls 0% (est -0.08)
+   CD14 Mono  TGFb     truth +0.03 | BayesPrism + t-test down 60%, InstaPrism + t-test down 60%, TCA up 50% | PALM calls 0% (est -0.05)
+   CD14 Mono  p53      truth -0.10 | BayesPrism + t-test up 50%, bMIND up 60%, TCA up 50% | PALM calls 0% (est -0.07)
+   CD16 Mono  Hypoxia  truth +0.02 | BayesPrism + t-test up 100%, bMIND down 90%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.02)
+   CD16 Mono  JAK-STAT truth +0.03 | BayesPrism + t-test up 100%, bMIND up 100%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.14)
+   CD16 Mono  MAPK     truth -0.02 | BayesPrism + t-test down 100%, ENIGMA down 80%, InstaPrism + t-test down 100% | PALM calls 0% (est -0.05)
+   CD16 Mono  TGFb     truth +0.04 | TCA down 50% | PALM calls 0% (est -0.01)
+   CD16 Mono  TNFa     truth +0.03 | BayesPrism + t-test up 100%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.04)
+   CD16 Mono  p53      truth -0.00 | BayesPrism + t-test up 70%, bMIND down 100%, InstaPrism + t-test up 90%, TCA down 50% | PALM calls 0% (est -0.01)
+   CD4 T      Hypoxia  truth +0.04 | BayesPrism + t-test up 80%, InstaPrism + t-test up 80% | PALM calls 0% (est +0.05)
+   CD4 T      JAK-STAT truth +0.02 | BayesPrism + t-test up 100%, bMIND up 100%, InstaPrism + t-test up 100%, PALM v5 up 50% | PALM calls 50% (est +0.14)
+   CD4 T      MAPK     truth +0.05 | BayesPrism + t-test down 60%, bMIND down 70%, ENIGMA down 100%, InstaPrism + t-test down 60% | PALM calls 0% (est -0.04)
+   CD4 T      NFkB     truth +0.04 | bMIND up 100% | PALM calls 10% (est -0.20)
+   CD4 T      TGFb     truth -0.04 | BayesPrism + t-test down 80%, InstaPrism + t-test down 80%, TCA up 50% | PALM calls 20% (est -0.15)
+   CD4 T      TNFa     truth -0.01 | bMIND up 100% | PALM calls 0% (est +0.10)
+   CD4 T      p53      truth -0.03 | BayesPrism + t-test up 100%, bMIND up 80%, ENIGMA up 50%, InstaPrism + t-test up 100%, TCA up 50% | PALM calls 0% (est +0.06)
+   CD8 T      Hypoxia  truth +0.05 | BayesPrism + t-test up 100%, bMIND up 100%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.03)
+   CD8 T      JAK-STAT truth +0.03 | BayesPrism + t-test up 100%, bMIND up 100%, ENIGMA up 100%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.15)
+   CD8 T      MAPK     truth +0.02 | BayesPrism + t-test down 70%, InstaPrism + t-test down 70% | PALM calls 0% (est -0.06)
+   CD8 T      NFkB     truth +0.02 | BayesPrism + t-test down 100%, bMIND up 50%, ENIGMA up 50%, InstaPrism + t-test down 100% | PALM calls 0% (est -0.09)
+   CD8 T      TGFb     truth -0.01 | BayesPrism + t-test down 100%, bMIND up 50%, ENIGMA up 80%, InstaPrism + t-test down 100%, TCA up 50% | PALM calls 0% (est -0.17)
+   CD8 T      TNFa     truth -0.02 | BayesPrism + t-test up 100%, bMIND up 50%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.12)
+   CD8 T      p53      truth -0.01 | BayesPrism + t-test up 100%, bMIND up 90%, InstaPrism + t-test up 100%, TCA up 50% | PALM calls 0% (est +0.09)
+   DC         JAK-STAT truth +0.02 | BayesPrism + t-test up 70%, bMIND up 100%, ENIGMA up 100%, InstaPrism + t-test up 90%, TOAST up 50% | PALM calls 0% (est +0.11)
+   DC         MAPK     truth +0.01 | InstaPrism + t-test down 80% | PALM calls 0% (est -0.04)
+   DC         NFkB     truth -0.13 | bMIND up 100% | PALM calls 0% (est -0.09)
+   DC         p53      truth +0.01 | TCA up 50% | PALM calls 0% (est -0.01)
+   NK         Hypoxia  truth +0.04 | BayesPrism + t-test up 100%, InstaPrism + t-test up 100% | PALM calls 0% (est +0.04)
+   NK         JAK-STAT truth +0.02 | BayesPrism + t-test up 100%, bMIND up 100%, ENIGMA up 100%, InstaPrism + t-test up 100%, TOAST up 50% | PALM calls 0% (est +0.14)
+   NK         MAPK     truth +0.03 | BayesPrism + t-test down 70%, InstaPrism + t-test down 70% | PALM calls 0% (est -0.01)
+   NK         NFkB     truth +0.02 | BayesPrism + t-test down 100%, bMIND up 80%, InstaPrism + t-test down 100% | PALM calls 0% (est -0.04)
+   NK         TGFb     truth -0.01 | BayesPrism + t-test down 100%, ENIGMA up 60%, InstaPrism + t-test down 100%, TCA up 50% | PALM calls 0% (est -0.13)
+   NK         TNFa     truth -0.00 | BayesPrism + t-test up 100%, InstaPrism + t-test up 100% | PALM calls 0% (est -0.03)
+   NK         p53      truth -0.01 | BayesPrism + t-test up 100%, InstaPrism + t-test up 100%, TCA up 50% | PALM calls 0% (est +0.08)

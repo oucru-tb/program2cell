@@ -119,11 +119,15 @@ truth, held-out splits 30-39, 7 types x 7 PROGENy programs = 49 pairs. Practice 
 | raw | **PALM v5** | 10 | 0.8 | **0.1** | 0.3 | 0.4 | 0.50 |
 | raw | ENIGMA | 8 | 20.1 | 15.9 | 8.1 | 0.6 | 0.04 |
 | raw | bMIND | 5 | 19.6 | 12.6 | 6.0 | 2.0 | −0.33 |
+| raw | InstaPrism + t-test | 10 | 30.2 | 22.1 | 17.0 | 2.6 | −0.10 |
+| raw | BayesPrism + t-test | 10 | 20.0 | 14.5 | 11.7 | 2.5 | −0.10 |
 | platform offset | **PALM v5** | 10 | 1.8 | **0.7** | 0.1 | 1.0 | 0.62 |
 | platform offset | TOAST | 6 | 3.0 | 2.8 | 0.7 | 0.0 | −0.03 |
 | platform offset | TCA | 6 | 8.3 | 6.5 | 4.3 | 0.7 | 0.00 |
 | platform offset | bMIND | 10 | 23.9 | 18.2 | 8.0 | 1.1 | 0.19 |
 | platform offset | ENIGMA | 10 | 15.9 | 11.4 | 4.9 | 0.9 | 0.34 |
+| platform offset | InstaPrism + t-test | 10 | 38.0 | 29.1 | 15.1 | 4.4 | 0.12 |
+| platform offset | BayesPrism + t-test | 10 | 34.9 | 27.6 | 14.1 | 3.3 | 0.09 |
 
 - On real whole blood, every cell-type-specific DE tool makes many more false calls than true ones: 3-24 calls per
   split, most on unchanged pairs (TOAST 2.8 of 3.0; bMIND 18.2 of 23.9) and up to 8 with the wrong sign. PALM
@@ -131,6 +135,15 @@ truth, held-out splits 30-39, 7 types x 7 PROGENy programs = 49 pairs. Practice 
   0.50-0.62 vs −0.33 to 0.34).
 - No method finds many true changes on real bulk (right-sign calls on true changes >= 0.1: 0-2 per split); the
   practice tools' extra calls are almost all false.
+- Standard workflow (added 2026-12-01): deconvolve, then a Welch t-test on per-sample cell-type activity
+  (InstaPrism, and BayesPrism with identical inputs). It calls 20-38 of the 49 pairs per split, 15-29 of them on
+  unchanged pairs and 12-17 with the wrong sign. It also catches the most true changes (2.5-4.4 per split vs PALM
+  0.4-1.0), but at roughly 7-9 false calls per true one. BayesPrism and InstaPrism agree closely (same model).
+- Recurrent false finding (`combat_story.py`, called in >= half the splits): JAK-STAT (interferon) up in B, CD14/
+  CD16 monocytes, CD4/CD8 T, DC and NK by InstaPrism/BayesPrism + t-test (70-100% of splits), bMIND, ENIGMA and
+  TOAST, while the same-patient single-cell truth is ~0.02 in every type. PALM's estimate is also +0.11 to +0.15,
+  but its intervals call it only in CD4 T (50% of offset splits). PALM's two recurrent true calls are CD14
+  monocyte NF-kB down and TNFa up (true −0.27 / +0.28). Splits overlap in patients: robustness, not replication.
 - Failures: TOAST and TCA fail on raw bulk in every split (NNLS fractions put some types at a constant 0; TOAST
   "Coef should be a valid phenotype", TCA non-positive-definite QP) even with fractions floored at 0.001, and on
   4 of 10 offset splits; bMIND fails on 5 raw splits (MIND prior dimension error), ENIGMA on 2 (solver NaN).

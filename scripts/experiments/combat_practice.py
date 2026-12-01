@@ -52,6 +52,8 @@ def run_deconv(method, b, inp, Y, T, wd):
                                sc_donors=rr["donors"], inputs=inp, programs=cl.db._programs(pb, "progeny7"),
                                treatment=b.treatment, workdir=wd)
     res, err = compare.run_method(method, data, n_cores=4, max_cells_per_type=1000)
+    import shutil
+    shutil.rmtree(wd, ignore_errors=True)                  # per-type expression files are large (disk)
     if res is None:
         raise RuntimeError(err)
     eff, _, _, p = practice_test(np.asarray(res.activity), T, np.asarray(Y.columns).astype(str))

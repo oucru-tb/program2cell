@@ -60,7 +60,9 @@ Title candidates:
    estimate picks it up too (+0.14) but its intervals do not call it (exception: CD4 T in half the subsets, stated).
    The true changes are in monocytes: CD14 monocyte NF-kB down (-0.27) and TNFa up (+0.28), the known sepsis
    monocyte reprogramming; PALM recovers both in half the subsets on platform-corrected bulk, no other tool does.
-   Standard-workflow arms (InstaPrism / BayesPrism + t-test) are being added (running). Subsets overlap in
+   The standard workflow (InstaPrism or BayesPrism + t-test) does the same: JAK-STAT up in all 7 types in 70-100%
+   of subsets, 35-38 calls per subset on platform-corrected bulk, 28-29 of them on unchanged pairs; it also
+   finds more true changes than PALM (3.3-4.4 vs 1.0 per subset), stated. Subsets overlap in
    patients: "called in X% of subsets" is robustness, not independent replication. Script `combat_story.py`.
    The idasanutlin / TP53 case stays as the worked example (only TP53 wild-type lines respond).
 5. **Limits and use.** What bulk cannot identify (attenuation ceiling, missing types, resting reference),
@@ -81,7 +83,7 @@ from the main text in one clause.
 | False calls on unchanged pairs, 13 datasets, PALM vs 8 pipelines | PALM 0.022 (v5f, unchanged); TOAST 0.095, TCA 0.14, bMIND 0.26, NNLS 0.42, CIBERSORT 0.53, InstaPrism 0.54, ENIGMA 0.51, bulk score 0.58 | Fig. 2a |
 | Power at a matched false-call rate (0.022, oracle threshold for every pipeline) | PALM 0.68 (v5f), highest; CIBERSORT 0.64 (tie, +0.04 [−0.03, +0.13]); others 0.35–0.54 (PALM +0.14 to +0.34); BayesPrism row pending | Fig. 2b |
 | Coverage of the 90% interval, per dataset | 0.871–1.000, mean 0.963 (v5f; current practice t-test intervals 0.26–0.42) | Fig. 2c |
-| Real whole-blood bulk (COMBAT): the interferon finding | practice tools call JAK-STAT up in 6-7 PBMC types, truth ~0; PALM does not and recovers CD14 monocyte NF-kB/TNFa; calls per study PALM 1.8 (0.7 on unchanged pairs) vs TOAST 3.0, TCA 8.3, ENIGMA 15.9, bMIND 23.9 | Fig. 2d (headline) |
+| Real whole-blood bulk (COMBAT): the interferon finding | practice tools call JAK-STAT up in 6-7 PBMC types, truth ~0; PALM does not and recovers CD14 monocyte NF-kB/TNFa; calls per study PALM 1.8 (0.7 on unchanged pairs) vs TOAST 3.0, TCA 8.3, ENIGMA 15.9, bMIND 23.9, BayesPrism + t-test 34.9, InstaPrism + t-test 38.0 | Fig. 2d (headline) |
 | Informative non-calls | 75% of non-calls rule out a change ≥ 0.2 (0.2% wrong) | one sentence; ED panel |
 | Responder ranking (AUROC on the known program) | PALM 0.815 (v5f), highest of 9 (InstaPrism 0.78, TCA 0.65, bMIND 0.48, ENIGMA 0.40) | text |
 | Association with a sample variable (held-out 50-59) | false associations 0.66–0.75 (InstaPrism + correlation) -> 0.12–0.19, ranking kept; both pre-registered rules pass | one sentence, ED 4 |
@@ -125,7 +127,7 @@ ed2_ptb_spike_in, ed3_power, ed4_association. Fig. 1 (problem and method schemat
 | Runtime | `runtime_convergence_2026-12-01.md` | done |
 | One fraction engine, converged | v5f (PALM-lite everywhere); joint fits unconverged in nuisance parameters, no longer used | done (post-hoc, declared) |
 | BayesPrism comparison | dev_bench `bayesprism` on Kang, McF ×2, Zhang, Tahoe tram + COMBAT | running |
-| COMBAT finding | `combat_story.py` (interferon spread vs monocyte NF-kB/TNFa) | draft; standard-workflow arms running |
+| COMBAT finding | `combat_story.py` (interferon spread vs monocyte NF-kB/TNFa) | done (all arms, splits 30-39) |
 | Non-calls informative | `noncall_informative.py` | done (post-hoc) |
 | Novelty vs prior work | literature check 2023-2026 | to do (step 2) |
 | Worked example | idasanutlin / TP53 per cell line | optional panel (Fig. 1 or ED) |
@@ -150,7 +152,7 @@ ed2_ptb_spike_in, ed3_power, ed4_association. Fig. 1 (problem and method schemat
 | Step | Work | Status |
 |---|---|---|
 | 0 | Verify format limits on the current author guide | to do |
-| 1 | Final numbers | v5f done; BayesPrism + COMBAT standard-workflow arms running; then regenerate Fig. 2, ED, ST with v5f |
+| 1 | Final numbers | v5f and COMBAT done; BayesPrism held-out running; then regenerate Fig. 2, ED, ST with v5f |
 | 2 | Literature check and claim-to-source map (nature-citation) | to do |
 | 3 | Fig. 1 schematic; Fig. 2 and ED 1-4 | Fig. 2, ED 1-4 done |
 | 4 | Main text + abstract, Online Methods | to do |

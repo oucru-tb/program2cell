@@ -221,6 +221,9 @@ def bayesprism(data, n_cores=8, max_cells_per_type=1000, activity="delta", rscri
     per_type = {name: pd.read_csv(os.path.join(d, "Z_%s.csv" % code), index_col=0)
                 for code, name in back.items() if os.path.exists(os.path.join(d, "Z_%s.csv" % code))}
     Z = _align_type_expression(per_type, data)
+    for f in glob.glob(os.path.join(d, "Z_*.csv")) + [os.path.join(d, "sc_counts.mtx")]:   # large; results kept in Z
+        if os.path.exists(f):
+            os.remove(f)
     return _finish("bayesprism", data, frac, Z, activity, t0, notes="%d reference cells" % len(cells))
 
 
