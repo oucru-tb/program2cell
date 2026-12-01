@@ -92,6 +92,8 @@ ESTIMATORS = {"diff": dict(estimator="diff"),
               "v5_l67": dict(estimator="v5", level=0.67),
               # 2026-12-01 post-hoc check: v5 on PALM-lite fractions where the stored joint NB fits did not converge
               "v5_lite": dict(estimator="v5", lite=True),
+              # the reported form (rows assembled from v5_lite / lite-fraction v5 rows; rerunning gives the same)
+              "v5f": dict(estimator="v5", lite=True),
               # plan W2 / E7 (2026-11-12): Student-t deviation prior (nu = 1, Cauchy; nu = 4), routing as v2
               "auto_v5t1": dict(estimator="auto", unmix_kw=dict(robust_nu=1.0)),
               "auto_v5t4": dict(estimator="auto", unmix_kw=dict(robust_nu=4.0)),

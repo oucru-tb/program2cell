@@ -1,0 +1,36 @@
+PALM (v5f) non-calls, held-out splits 30-39, 13 datasets (dataset means, then mean over datasets)
+
+        noncall_share  ruled_out_share  ruled_out_wrong  missed_undetermined
+margin                                                                      
+0.1             0.905            0.370            0.017                0.822
+0.2             0.905            0.754            0.002                0.578
+
+Per dataset:
+                    noncall_share  ruled_out_share  ruled_out_wrong  missed_undetermined
+margin dataset                                                                          
+0.1    kang                 0.793            0.005            0.000                1.000
+       mcf_ida              0.814            0.319            0.093                0.751
+       mcf_tram             0.710            0.403            0.056                0.685
+       parse_gmcsf          0.971            0.333            0.000                1.000
+       parse_ifnb           0.959            0.057            0.000                1.000
+       parse_ifng           0.973            0.293            0.000                1.000
+       parse_il4            0.990            0.132            0.000                1.000
+       parse_tnf            0.980            0.729            0.000                1.000
+       tahoe_enc            0.922            0.473            0.051                0.200
+       tahoe_gem            0.948            0.835            0.017                0.250
+       tahoe_rmc            0.886            0.187            0.006                0.980
+       tahoe_tram           0.846            0.141            0.000                1.000
+       zhang                0.971            0.896            0.000                  NaN
+0.2    kang                 0.793            0.146            0.000                0.989
+       mcf_ida              0.814            0.831            0.000                0.429
+       mcf_tram             0.710            0.906            0.000                0.000
+       parse_gmcsf          0.971            0.779            0.000                0.604
+       parse_ifnb           0.959            0.450            0.000                0.935
+       parse_ifng           0.973            0.776            0.000                1.000
+       parse_il4            0.990            0.670            0.000                0.817
+       parse_tnf            0.980            0.941            0.000                1.000
+       tahoe_enc            0.922            0.918            0.000                0.000
+       tahoe_gem            0.948            0.997            0.000                0.000
+       tahoe_rmc            0.886            0.735            0.021                0.545
+       tahoe_tram           0.846            0.651            0.003                0.615
+       zhang                0.971            1.000            0.000                  NaN

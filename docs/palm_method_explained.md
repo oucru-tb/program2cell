@@ -1,7 +1,7 @@
 # program2cell and its PALM model, explained simply
 
-*What the method does, how it works, and what the evidence says (final version for Paper 1, 2026-11-30;
-method freeze v5).
+*What the method does, how it works, and what the evidence says (final version for Paper 1, updated
+2026-12-02; method freeze v5, reported with PALM-lite fractions on every dataset, "v5f").
 Plain words first, then the precise version, then where the simple story breaks down. The formal
 definitions are in `method_spec.md` and `model_dag.md`; this file is the explanation. The held-out numbers
 are in `heldout_v5_results.md`, the comparison with other tools in `comparison_reanalysis_2026-11-26.md`, the
@@ -18,6 +18,12 @@ around that model (section 4).
 **What changed in v5.** v5 gives the same estimates as v2; only one kind of 90% range is narrower, and it is
 still checked against a known answer (stage D, section 4). It passed its pre-registered held-out test on
 2026-11-17 and is the package default (`estimator="v5"`).
+
+**Reported form (2026-12-01).** All paper numbers use v5 with PALM-lite fractions (`engine="lite"`, the
+fast multinomial EM; no MCMC). The full Bayesian joint fit is kept as an option, but its stored fits had not
+converged in their nuisance parameters, and the lite form was as safe and slightly more powerful on held-out
+data (stage A). This changed the fraction engine on four datasets, not the estimator, and is declared as a
+post-hoc change.
 
 ---
 
@@ -139,12 +145,19 @@ truth); a platform offset restores much of it (r 0.25–0.43).
 PALM is a Bayesian model of the whole smoothie (sections 2–3). It is fitted in two steps: each sample is
 summarised around its best fit, then NUTS samples the population-level parameters. It returns 50 plausible
 cell mixes per patient (posterior draws), so the uncertainty about the mix is carried forward. PALM-lite is a
-fast approximation (multinomial EM) for large studies.
+fast approximation (multinomial EM on the same mixture of reference profiles) that returns one mix per patient.
 
-On held-out data the full PALM fit gave the most accurate fractions on 11 of 13 datasets (for example Kang:
-error 0.020 vs 0.053 for InstaPrism; Parse: about 40% lower error than InstaPrism). PALM's own fraction ranges
-are too narrow (90% ranges cover 44–75%), so fraction uncertainty is not a claim of the method. The effect
-ranges stay honest regardless, because stages C and D measure the error that wrong fractions cause.
+**The reported results use PALM-lite.** The joint fits stored for Kang, Zhang and McFarland (run without
+convergence checks) had not converged in their nuisance parameters (R-hat far above 1.01; the fractions
+themselves were stable, R-hat ~1.00), and a converged fit with the paper's settings takes hours. On the
+held-out splits, v5 with PALM-lite instead of the joint fit gave the same false calls (−0.002), more power
+(+0.04 [−0.01, +0.09]), better ranking (AUROC +0.04) and slightly lower coverage (−0.02; lowest dataset 0.871,
+still above 0.80). PALM-lite needs about 2.5 s per sample for the whole pipeline (43 min for 1,000 samples;
+`runtime_convergence_2026-12-01.md`). Fraction errors from PALM-lite do not make the effect ranges dishonest:
+stages C and D measure the error that wrong fractions cause, with PALM-lite's own fractions.
+
+The joint fit's own fraction ranges are too narrow (90% ranges cover 44–75%), so fraction uncertainty is not a
+claim of the method.
 
 ### Stage B: split each patient's reads between cell types (reallocation)
 
@@ -291,8 +304,9 @@ separately: PROGENy's programs were learned largely from cell lines, so the cell
 spillover machinery more than the programs. For blood, Kang's recall is the realistic expectation.
 
 **Held-out v5 (splits 30–39, 13 datasets, run once; heldout_v5_results.md):**
-- The ranges covered the truth on every dataset (0.897–1.000; mean 0.967), and false calls on unchanged pairs
-  stayed at or below 7.4% on every dataset (mean 2.3%).
+- Reported form (v5f, PALM-lite fractions): the ranges covered the truth on every dataset (0.871–1.000; mean
+  0.960), false calls on unchanged pairs averaged 2.1%, and responder AUROC was 0.815. (Frozen joint-fit rows:
+  0.897–1.000, mean 0.967, false calls 2.3%; shown in the supplement.)
 - v5 vs v2: power +0.047 [+0.010, +0.097] at equal safety (coverage −0.009, false calls +0.003). The gain is in
   blood (PBMC power +0.084); cell lines are unchanged.
 - Power is uneven: McFarland trametinib 0.77, Tahoe trametinib 0.79, Kang 0.29, Parse 0–0.30, two weak drugs 0.
@@ -301,7 +315,7 @@ spillover machinery more than the programs. For blood, Kang's recall is the real
 
 | Pipeline | Coverage | False calls on unchanged pairs | Power |
 |---|---|---|---|
-| **PALM (v5)** | **0.967** | **0.023** | 0.651 |
+| **PALM (v5f)** | **0.960** | **0.021** | 0.65 |
 | InstaPrism + score + t-test | 0.407 | 0.538 | 0.963 |
 | CIBERSORT + score + t-test | 0.422 | 0.526 | 0.963 |
 | Bulk score, no deconvolution | 0.372 | 0.582 | 0.963 |
@@ -311,10 +325,21 @@ spillover machinery more than the programs. For blood, Kang's recall is the real
 | ENIGMA + ULM | – | 0.508 | 0.91 |
 
 **At a matched false-call rate** (each pipeline given an oracle threshold set from the truth, so its false-call
-rate equals PALM's 0.022; `matched_fpr.py`), PALM has the highest power: 0.66, against 0.64 for CIBERSORT +
-score (a tie), 0.51–0.54 for InstaPrism, NNLS, TOAST and bMIND, 0.44–0.46 for ENIGMA and the bulk score, and 0.35
-for TCA. The lead narrows as the allowed rate rises; at 0.10 most pipelines tie with PALM and CIBERSORT + score is
-ahead (0.79 vs 0.71). Only PALM reaches a low false-call rate without an oracle.
+rate is 0.022, about PALM's own; `matched_fpr.py`), PALM has the highest power: 0.68, against 0.64 for CIBERSORT +
+score (a tie: +0.04 [−0.03, +0.13]), 0.51–0.54 for InstaPrism, NNLS, TOAST and bMIND, 0.44–0.46 for ENIGMA and the
+bulk score, and 0.35 for TCA (PALM ahead by +0.14 to +0.34, all CIs above 0). The lead narrows as the allowed rate
+rises; at 0.10 most pipelines tie with PALM and CIBERSORT + score is ahead (0.79 vs 0.72). Only PALM reaches a low
+false-call rate without an oracle.
+
+**BayesPrism** (run on 5 datasets with the same inputs as InstaPrism, 50 held-out splits;
+`benchmarks/dev/bayesprism_ed5.txt`) is interchangeable with InstaPrism for program effects: effect r 0.853 vs
+0.852, matched-rate power 0.65 vs 0.66, at about 30 times the run time. PALM leads it by +0.21 [+0.11, +0.31] at
+the matched rate.
+
+**Non-calls carry information** (post-hoc, `noncall_informative.py`). A pair without a call is either "no change
+of 0.2 or more" (its whole range lies inside ±0.2) or "undetermined". Three quarters of PALM's non-calls rule
+out a change of 0.2 or more, and these are wrong 0.2% of the time; most true changes PALM misses come back as
+"undetermined", not as "no change".
 
 Current practice calls a change in about half of the cell types that did not change (31–36% in blood, 68–84% in
 cell lines); its power is high because it calls nearly everything. The PALM module turns any pipeline's fractions
@@ -325,10 +350,21 @@ false calls than PALM; against TOAST and TCA, PALM's power is not lower (differe
 
 **Real bulk, COMBAT sepsis vs healthy (125 whole-blood samples, truth from the same people's single-cell data):**
 coverage 0.93–0.98 in every setting; PALM makes 1–2 calls of 49 per split, with 0.1–0.7 of them on unchanged
-pairs, and its estimates track the truth best (within-program r 0.50–0.62). The cell-type-specific DE tools on
-the same real bulk (2026-11-26, BH q < 0.1): TOAST 3, TCA 8, ENIGMA 16–20 and bMIND 20–24 calls per split, most on
-unchanged pairs (TOAST 2.8 of 3, bMIND 18 of 24) and up to 8 with the wrong sign; TOAST and TCA could not run on
-raw bulk at all (`comparison_reanalysis_2026-11-26.md`).
+pairs, and its estimates track the truth best (within-program r 0.50–0.62). The other workflows on the same real
+bulk (BH q < 0.1, platform-corrected bulk): TOAST 3, TCA 8, ENIGMA 16, bMIND 24, BayesPrism + t-test 35 and
+InstaPrism + t-test 38 calls per split, most of them on unchanged pairs (InstaPrism 29 of 38) and up to 15 with
+the wrong sign. The standard workflow also finds more true changes than PALM (3–4 vs 1 per split), at about 7–9
+false calls per true one. TOAST and TCA could not run on raw bulk at all (`comparison_reanalysis_2026-11-26.md`).
+
+*The finding.* The other workflows report an interferon (JAK-STAT) increase in nearly every circulating immune
+cell type (B, both monocyte types, CD4 and CD8 T, NK, DC; in 70–100% of patient subsets for the standard
+workflow). The same patients' single-cell data show no JAK-STAT change in any of them (about 0.02). The bulk
+interferon signal is real, but it cannot be placed in these cell types. PALM's estimate picks it up too (+0.11 to
++0.15) and its ranges do not call it, except CD4 T in half the subsets. What the single-cell data do show is
+monocyte reprogramming: CD14 monocyte NF-κB down (−0.27) and TNFα up (+0.28); PALM calls both in half the
+subsets on platform-corrected bulk. The standard workflow finds the TNFα increase too (every subset), but not the
+NF-κB decrease (10%). Subsets share patients, so this is robustness, not independent
+replication (`combat_story.py`).
 
 **Real whole blood with a sorted-cell answer (Berry 2010 TB, microarray):** the single-cell reference does not
 transfer to Illumina arrays; every method's fractions were far off (DC 11–32%, CD4 T ≤ 1%). PALM made no calls,
@@ -340,8 +376,8 @@ the held-out results to 1e-10 with identical calls; other library versions give 
 identical ranges.
 
 **In short:** honest on unseen data and on real bulk; far fewer false calls than current practice and, at the same
-false-call rate, as much power or more; power is good in cell lines and major blood types, limited for minor blood
-types and on real bulk.
+false-call rate, as much power or more; its non-calls usually rule out a large change; power is good in cell
+lines and major blood types, limited for minor blood types and on real bulk.
 
 ---
 
@@ -364,6 +400,8 @@ types and on real bulk.
 - **Real bulk loses accuracy** through the platform gap (stage 0); microarray bulk needs a reference from the
   same platform.
 - **Fraction ranges are too narrow** (stage A); the effect ranges are not.
+- **The full Bayesian joint fit is slow and must be checked for convergence** (hours for a converged fit on a
+  large study); the reported results use PALM-lite fractions.
 - **Programs are known and the same in every cell type.** The method measures known programs; it does not
   discover new ones.
 - **Association, not causation.** "Cells changed" means "the cells responded" only in a randomised or
@@ -375,8 +413,8 @@ types and on real bulk.
 
 1. Each cell type has a reference profile from a healthy atlas, and each gene program is a known set of up
    and down genes.
-2. PALM, a Bayesian model of the bulk as a mixture of those profiles, estimates each patient's cell mix with
-   its uncertainty.
+2. PALM, a model of the bulk as a mixture of those profiles, estimates each patient's cell mix (in its fast
+   form, PALM-lite, used for all reported results; the full Bayesian fit is optional).
 3. Each patient's reads are split between cell types, and the split's bias is measured on atlas donors with
    a known answer, which also sets honest 90% ranges.
 4. Across patients, the spillover between cell types is undone where the design allows it, and the remaining

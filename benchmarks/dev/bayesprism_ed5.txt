@@ -1,0 +1,23 @@
+ED 5: BayesPrism vs InstaPrism, same inputs (cell states = types, pseudo-bulk reference rows), held-out splits 30-39,
+5 datasets (kang, mcf_ida, mcf_tram, tahoe_tram, zhang), 50 splits each. 2026-12-02.
+
+Model rows (dataset means, then mean):        BayesPrism   InstaPrism
+  effect Pearson vs truth                      0.853        0.852   (paired diff +0.001, range -0.016..+0.039)
+  effect AUROC                                 0.896        0.896
+  sign agreement                               0.967        0.967
+  fraction RMSE                                0.048        0.040
+  fraction Pearson                             0.925        0.949
+  runtime per split (s; 4 cores, shared box)   1433         47
+
+Matched-rate power (deconvolve + Welch t-test score, oracle threshold, same 40 known-program splits):
+  null rate 0.022: BayesPrism 0.650, InstaPrism 0.656, diff -0.006 [-0.025, +0.013]; PALM 0.857 on the same splits
+  null rate 0.050: 0.788 vs 0.819, diff -0.031 [-0.081, +0.000]; PALM 0.913
+  null rate 0.100: 0.894 vs 0.862, diff +0.031 [+0.006, +0.069]; PALM 0.919
+  PALM minus BayesPrism (matched_fpr summary): +0.207 [+0.114, +0.306] at 0.022; +0.126 [+0.033, +0.225] at 0.05;
+  +0.026 [-0.037, +0.101] at 0.10.
+
+COMBAT (sepsis vs HV, offset bulk, BH 0.1, per split): BayesPrism + t-test 34.9 calls, 27.6 null, 14.1 wrong sign,
+  3.3 right-sign on true changes; InstaPrism + t-test 38.0 / 29.1 / 15.1 / 4.4.
+
+Reading: BayesPrism and InstaPrism are interchangeable for cell-type program effects (InstaPrism is a fast
+approximation of the same model); nothing in the comparison with PALM depends on using InstaPrism.

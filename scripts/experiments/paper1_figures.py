@@ -5,11 +5,15 @@ Fig. 2  a  false-call rate on unchanged pairs per pipeline (mean over 13 dataset
            dataset for every pipeline, matched_fpr.py)
         c  PALM coverage of the 90% interval per dataset (nominal 0.90)
         d  COMBAT real whole blood (truth from the same people's single-cell data): calls per split, split into
-           calls on unchanged pairs and other calls, platform-offset bulk
+           calls on unchanged pairs and other calls, platform-offset bulk (incl. InstaPrism / BayesPrism + t-test)
+        e  COMBAT finding: per workflow x pair, share of subsets with a call (interferon in 7 types; CD14 mono
+           NF-kB / TNFa), coloured false / right-sign / wrong-sign (combat_story.py)
 ED 1    false-call rate per dataset x pipeline (heatmap, one sequential hue)
 ED 2    PTB spike-in (run_ptb outputs)
 ED 3    power: at each pipeline's own threshold (BH q < 0.1) and at matched false-call rates 0.05 and 0.10
 ED 4    association section (held-out 50-59): false-call rate per arm, per split, 5 dataset rows
+ED 5    BayesPrism vs InstaPrism (effect r per split; matched-rate power with PALM)
+ED 6    informative non-calls per dataset (noncall_informative.py)
 Sources: benchmarks/dev/practice (BH q < 0.1 rows), causal_loop v5, combat_practice + combat_v5. Splits 30-39.
 Colour: PALM = categorical slot 1 (blue), every other pipeline neutral grey and named on the axis (no per-pipeline
 hue; 9 pipelines exceed the categorical cap). COMBAT stack: slot 2 (orange) = calls on unchanged pairs, grey = other.
@@ -77,6 +81,62 @@ def combat():
     return t
 
 
+COMBAT_NAMES = {"palm_v5": "PALM (v5)", "toast": "TOAST", "tca": "TCA", "enigma": "ENIGMA", "bmind": "bMIND",
+                "bayesprism": "BayesPrism + t-test", "instaprism": "InstaPrism + t-test"}
+FINDING_COLS = [("B", "JAK-STAT"), ("CD14 Mono", "JAK-STAT"), ("CD16 Mono", "JAK-STAT"), ("CD4 T", "JAK-STAT"),
+                ("CD8 T", "JAK-STAT"), ("DC", "JAK-STAT"), ("NK", "JAK-STAT"), ("CD14 Mono", "NFkB"),
+                ("CD14 Mono", "TNFa")]
+
+
+def combat_finding(ax):
+    """Fig. 2e: per workflow (rows) and cell type x program (columns), the share of the 10 COMBAT subsets with a
+    call (dot area). Orange = calls on a pair the single-cell truth says did not change (|beta| < 0.05); blue =
+    right-sign calls on a true change; grey = wrong-sign calls. Platform-offset bulk (combat_story.py)."""
+    d = pd.read_csv(os.path.join(ROOT, "benchmarks", "dev", "combat_story", "pairs.csv"))
+    d = d[d.bulk == "real_offset"].set_index(["method", "cell_type", "program"])
+    rows = [m for m in COMBAT_NAMES if m in d.index.get_level_values(0)]
+    for i, m in enumerate(rows):
+        y = len(rows) - 1 - i
+        for j, (ct, pg) in enumerate(FINDING_COLS):
+            r = d.loc[(m, ct, pg)]
+            if r.call_rate == 0:
+                ax.scatter(j, y, s=3, color=GREY_L, lw=0, zorder=2)
+                continue
+            if abs(r.beta) < 0.05:
+                parts = [(r.call_rate, ORANGE)]
+            else:
+                parts = [(r.right_rate, BLUE), (r.call_rate - r.right_rate, GREY)]
+            # one dot per colour, area = share of subsets; the larger part drawn first
+            for share, c in sorted(parts, key=lambda p: -p[0]):
+                if share > 0:
+                    ax.scatter(j, y, s=150 * share, color=c, edgecolor="white", lw=0.8, zorder=3)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([COMBAT_NAMES[m] for m in rows][::-1])
+    ax.get_yticklabels()[-1].set_fontweight("bold")
+    truth = [d.loc[("palm_v5", ct, pg)].beta for ct, pg in FINDING_COLS]
+    ax.set_xticks(range(len(FINDING_COLS)))
+    ax.set_xticklabels(["%s\n%s\ntruth %+.2f" % (ct.replace(" Mono", " mono"), pg.replace("NFkB", "NF-κB")
+                                                 .replace("TNFa", "TNFα"), b)
+                        for (ct, pg), b in zip(FINDING_COLS, truth)], fontsize=6)
+    ax.axvline(6.5, color=GRID, lw=0.8)
+    ax.set_xlim(-0.6, len(FINDING_COLS) - 0.4)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.tick_params(length=0)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_visible(False)
+    ax.text(3, len(rows) - 0.05, "interferon (JAK-STAT): no change in any type", ha="center", va="bottom",
+            fontsize=6.5, color=INK2)
+    ax.text(7.5, len(rows) - 0.05, "true monocyte changes", ha="center", va="bottom", fontsize=6.5, color=INK2)
+    from matplotlib.lines import Line2D
+    h = [Line2D([], [], ls="", marker="o", ms=6, color=c, mec="white", label=l)
+         for c, l in ((ORANGE, "call on an unchanged pair"), (BLUE, "right-sign call on a true change"),
+                      (GREY, "wrong-sign call"))]
+    h.append(Line2D([], [], ls="", marker="o", ms=np.sqrt(150 * 1.0) / 1.25, color=INK2, mec="white",
+                    label="area = share of 10 subsets"))
+    ax.legend(handles=h, frameon=False, fontsize=6, loc="upper left", bbox_to_anchor=(1.0, 1.0))
+    ax.set_title("e", loc="left", fontweight="bold", fontsize=9, x=-0.24)
+
+
 def dotpanel(ax, t, col, order, xlabel, ref=None):
     for i, (m, name) in enumerate(order):
         g = t[t.method == m]
@@ -114,8 +174,8 @@ def matched(alpha):
 def fig2():
     t = practice_table()
     order = [p for p in PIPE if p[0] in set(t.method)]
-    fig = plt.figure(figsize=(7.2, 5.4))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.15, 1], hspace=0.45, wspace=1.0)
+    fig = plt.figure(figsize=(7.2, 7.9))
+    gs = fig.add_gridspec(3, 2, height_ratios=[1.15, 1, 0.95], hspace=0.62, wspace=1.0)
     ax = fig.add_subplot(gs[0, 0])
     dotpanel(ax, t, "fpr_null", order, "False-call rate on unchanged pairs", ref=0.10)
     ax.set_title("a", loc="left", fontweight="bold", fontsize=9)
@@ -143,7 +203,7 @@ def fig2():
     # d COMBAT stacked calls
     ax = fig.add_subplot(gs[1, 1])
     cb = combat()
-    names = {"palm_v5": "PALM (v5)", "toast": "TOAST", "tca": "TCA", "bmind": "bMIND", "enigma": "ENIGMA"}
+    names = COMBAT_NAMES
     cb = cb[cb.method.isin(names)].set_index("method").reindex([m for m in names if m in set(cb.method)])
     yy = np.arange(len(cb))[::-1]
     null, other = cb["null_calls"].values, (cb["calls"] - cb["null_calls"]).values
@@ -161,6 +221,7 @@ def fig2():
     ax.set_title("d", loc="left", fontweight="bold", fontsize=9)
     ax.text(0, -0.30, "COMBAT whole blood, truth from the same people's single-cell data", transform=ax.transAxes,
             fontsize=6, color=INK2)
+    combat_finding(fig.add_subplot(gs[2, :]))
     os.makedirs(OUT, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(OUT, "fig2_heldout.%s" % ext), dpi=300, bbox_inches="tight")
@@ -281,10 +342,82 @@ def ed4():
     plt.close(fig)
 
 
+BP_DS = ["kang", "mcf_ida", "mcf_tram", "tahoe_tram", "zhang"]
+
+
+def ed5():
+    """BayesPrism vs InstaPrism (same inputs, 50 held-out splits): a effect Pearson with the truth per split;
+    b power on the known program at the matched false-call rate 0.022 per dataset (with PALM)."""
+    r = []
+    for ds in BP_DS:
+        for s in range(30, 40):
+            for m in ("bayesprism", "instaprism"):
+                for x in json.load(open(os.path.join(ROOT, "benchmarks", "dev", ds, "s%d__%s.json" % (s, m)))):
+                    if x.get("row") == "model":
+                        r.append(dict(ds=ds, s=s, m=m, r=x["eff_pearson"]))
+    p = pd.DataFrame(r).pivot_table(index=["ds", "s"], columns="m", values="r")
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw=dict(wspace=0.9, width_ratios=[1, 1.25]))
+    ax = axs[0]
+    ax.plot([0.4, 1], [0.4, 1], color=INK2, lw=0.6, ls=(0, (3, 2)), zorder=1)
+    ax.scatter(p.instaprism, p.bayesprism, s=10, color=GREY, lw=0.4, edgecolor="white", zorder=2)
+    ax.set_xlabel("InstaPrism: effect r with the truth")
+    ax.set_ylabel("BayesPrism: effect r with the truth")
+    ax.set_xlim(0.4, 1.0); ax.set_ylim(0.4, 1.0); ax.set_aspect("equal")
+    ax.grid(color=GRID, lw=0.5, zorder=0)
+    ax.set_title("a", loc="left", fontweight="bold", fontsize=9)
+    ax = axs[1]
+    m = matched(0.022)
+    m = m[m.dataset.isin(BP_DS) & m.method.isin(["palm", "bayesprism", "instaprism"])].dropna(subset=["tpr_t"])
+    dss = [d for d in BP_DS if d in set(m.dataset)]
+    lab = [("palm", "PALM (v5)", BLUE, 0.22), ("bayesprism", "BayesPrism + score", GREY, 0.0),
+           ("instaprism", "InstaPrism + score", GREY_L, -0.22)]
+    for meth, name, c, off in lab:
+        v = m[m.method == meth].set_index("dataset").reindex(dss).tpr_t
+        ax.barh(np.arange(len(dss))[::-1] + off, v.values, height=0.2, color=c, edgecolor="white", lw=0.6, label=name)
+    ax.set_yticks(np.arange(len(dss))[::-1])
+    ax.set_yticklabels([DSNAME[d] for d in dss])
+    ax.set_xlim(0, 1.0)
+    ax.set_xlabel("Power at a matched false-call rate (0.022)")
+    ax.grid(axis="x", color=GRID, lw=0.5, zorder=0)
+    ax.tick_params(axis="y", length=0)
+    ax.legend(frameon=False, fontsize=6, loc="upper left", bbox_to_anchor=(1.0, 1.0))
+    ax.set_title("b", loc="left", fontweight="bold", fontsize=9)
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(OUT, "ed5_bayesprism.%s" % ext), dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+def ed6():
+    """Informative non-calls (noncall_informative.py, margin 0.2): per dataset, share of PALM's non-calls whose
+    interval rules out a change >= 0.2 vs undetermined."""
+    d = pd.read_csv(os.path.join(ROOT, "benchmarks", "dev", "noncall", "rows.csv"))
+    d = d[np.isclose(d.margin, 0.2)].groupby("dataset").mean(numeric_only=True).reindex(DS)
+    fig, ax = plt.subplots(figsize=(4.2, 2.9))
+    y = np.arange(len(DS))[::-1]
+    ax.barh(y, d.ruled_out_share, height=0.6, color=BLUE, edgecolor="white", lw=0.8, label="rules out a change ≥ 0.2")
+    ax.barh(y, 1 - d.ruled_out_share, left=d.ruled_out_share, height=0.6, color=GREY_L, edgecolor="white", lw=0.8,
+            label="undetermined")
+    for yi, w, wr in zip(y, d.ruled_out_share, d.ruled_out_wrong):
+        ax.text(1.02, yi, "%.1f%%" % (100 * wr), va="center", fontsize=6, color=INK2)
+    ax.text(1.02, len(DS) - 0.2, "wrong", fontsize=6, color=INK2, va="bottom")
+    ax.set_yticks(y)
+    ax.set_yticklabels([DSNAME[x] for x in DS], fontsize=6)
+    ax.axhline(len(PBMC) - 0.5, color="white", lw=2)
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("Share of PALM's non-calls (held-out splits 30-39)")
+    ax.tick_params(axis="y", length=0)
+    ax.legend(frameon=False, fontsize=6, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
+    for ext in ("pdf", "png"):
+        fig.savefig(os.path.join(OUT, "ed6_noncalls.%s" % ext), dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     t = fig2()
     ed1(t)
     ed2()
     ed3(t)
     ed4()
+    ed5()
+    ed6()
     print("written to", OUT)
