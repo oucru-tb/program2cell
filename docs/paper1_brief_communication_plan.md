@@ -1,7 +1,10 @@
 # Paper 1 writing plan: Nature Methods Brief Communication
 
-*Written 2026-11-23, updated 2026-11-30 (final numbers, main vs supplementary split). Method: freeze v5 (joint fit, `method_spec.md` "Method freeze v5"), held-out splits 30-39
-passed. Nothing here changes the method; the paper reports what is frozen.*
+*Written 2026-11-23, updated 2026-11-30 (main vs supplementary split) and 2026-12-01 (v5f, COMBAT story, BayesPrism,
+informative non-calls). Method: freeze v5 (`method_spec.md` "Method freeze v5"), held-out splits 30-39 passed.
+**Reported form: "v5f" = v5 with PALM-lite fractions on every dataset** (2026-12-01, user rule "only the
+best-performing approach"; `runtime_convergence_2026-12-01.md` section 3). The estimator is unchanged; only the
+fraction engine of four datasets changed, declared post-hoc.*
 
 ## 1. Format (verify first)
 
@@ -49,11 +52,21 @@ Title candidates:
    Tahoe-100M, Kang IFN-beta, Parse cytokines, Zhang paclitaxel), split by donor; development and held-out splits
    kept apart; pre-registered decision rules. Current practice: null-call rates near 0.5; PALM at the nominal
    rate with higher responder AUROC.
-4. **Real bulk.** COMBAT: 125 whole-blood bulk samples with paired single-cell data from the same people. Raw bulk
-   loses attribution (platform gap); the platform offset restores it; no wrong-sign calls. The idasanutlin / TP53
-   case as the worked example (only TP53 wild-type lines respond).
+4. **Real bulk: the COMBAT finding (headline of Fig. 2, rewritten 2026-12-01).** Sepsis vs healthy, whole-blood
+   bulk with single-cell truth from the same people. Cell-type-specific methods report a JAK-STAT (interferon)
+   increase in nearly every circulating immune cell type (B, CD14/CD16 monocytes, CD4/CD8 T, NK, DC; called in
+   40-100% of patient subsets by bMIND, ENIGMA, TOAST), while the single-cell data show no JAK-STAT change in any
+   of them (true change ~0.02). The bulk interferon signal is real but cannot be placed in PBMC types. PALM's
+   estimate picks it up too (+0.14) but its intervals do not call it (exception: CD4 T in half the subsets, stated).
+   The true changes are in monocytes: CD14 monocyte NF-kB down (-0.27) and TNFa up (+0.28), the known sepsis
+   monocyte reprogramming; PALM recovers both in half the subsets on platform-corrected bulk, no other tool does.
+   Standard-workflow arms (InstaPrism / BayesPrism + t-test) are being added (running). Subsets overlap in
+   patients: "called in X% of subsets" is robustness, not independent replication. Script `combat_story.py`.
+   The idasanutlin / TP53 case stays as the worked example (only TP53 wild-type lines respond).
 5. **Limits and use.** What bulk cannot identify (attenuation ceiling, missing types, resting reference),
-   conservative intervals in PBMC, run time, when to use it.
+   conservative intervals in PBMC, when to use it. Non-calls are informative: in 75% of them the interval rules
+   out a change of 0.2 or more (wrong in 0.2%), and most missed true changes come back as "undetermined", not
+   "no change" (`noncall_informative.py`, post-hoc). Run time ~2.5 s per sample (43 min for 1,000 samples).
 
 ## 4. What goes where (decided 2026-11-30)
 
@@ -65,13 +78,14 @@ from the main text in one clause.
 
 | Metric | Number for the text | Where |
 |---|---|---|
-| False calls on unchanged pairs, 13 datasets, PALM vs 8 pipelines | PALM 0.022; TOAST 0.095, TCA 0.14, bMIND 0.26, NNLS 0.42, CIBERSORT 0.53, InstaPrism 0.54, ENIGMA 0.51, bulk score 0.58 | Fig. 2a |
-| Power at a matched false-call rate (0.022, oracle threshold for every pipeline) | PALM 0.66, highest; CIBERSORT 0.64 (tie); others 0.35–0.54 | Fig. 2b |
-| Coverage of the 90% interval, per dataset | 0.897–1.000, mean 0.967 (current practice t-test intervals 0.26–0.42) | Fig. 2c |
-| Real whole-blood bulk (COMBAT), calls per study | PALM 1.8 (0.7 on unchanged pairs) vs TOAST 3.0, TCA 8.3, ENIGMA 15.9, bMIND 23.9, mostly false | Fig. 2d |
-| Responder ranking (AUROC on the known program) | PALM 0.80, highest of 9 (InstaPrism 0.78, TCA 0.65, bMIND 0.48, ENIGMA 0.40) | text |
+| False calls on unchanged pairs, 13 datasets, PALM vs 8 pipelines | PALM 0.022 (v5f, unchanged); TOAST 0.095, TCA 0.14, bMIND 0.26, NNLS 0.42, CIBERSORT 0.53, InstaPrism 0.54, ENIGMA 0.51, bulk score 0.58 | Fig. 2a |
+| Power at a matched false-call rate (0.022, oracle threshold for every pipeline) | PALM 0.68 (v5f), highest; CIBERSORT 0.64 (tie, +0.04 [−0.03, +0.13]); others 0.35–0.54 (PALM +0.14 to +0.34); BayesPrism row pending | Fig. 2b |
+| Coverage of the 90% interval, per dataset | 0.871–1.000, mean 0.963 (v5f; current practice t-test intervals 0.26–0.42) | Fig. 2c |
+| Real whole-blood bulk (COMBAT): the interferon finding | practice tools call JAK-STAT up in 6-7 PBMC types, truth ~0; PALM does not and recovers CD14 monocyte NF-kB/TNFa; calls per study PALM 1.8 (0.7 on unchanged pairs) vs TOAST 3.0, TCA 8.3, ENIGMA 15.9, bMIND 23.9 | Fig. 2d (headline) |
+| Informative non-calls | 75% of non-calls rule out a change ≥ 0.2 (0.2% wrong) | one sentence; ED panel |
+| Responder ranking (AUROC on the known program) | PALM 0.815 (v5f), highest of 9 (InstaPrism 0.78, TCA 0.65, bMIND 0.48, ENIGMA 0.40) | text |
 | Association with a sample variable (held-out 50-59) | false associations 0.66–0.75 (InstaPrism + correlation) -> 0.12–0.19, ranking kept; both pre-registered rules pass | one sentence, ED 4 |
-| Fraction accuracy | PALM joint fit most accurate on 11 of 13 datasets | one clause, ST |
+| Fraction accuracy | PALM-lite fractions vs truth (recompute per dataset for ST 3; the joint-fit claim is dropped) | one clause, ST |
 | Held-out protocol | method frozen before held-out splits; decision rules pre-registered; v4 failed and was not adopted | text + Methods |
 
 ### 4.2 Extended Data and Supplementary
@@ -85,7 +99,9 @@ from the main text in one clause.
 | ST 1 | full held-out table per dataset (coverage, false calls, power, AUROC, r) | breadth |
 | ST 2 | association: absolute numbers (PALM false-call rate 0.12–0.20, above 0.1; coverage 0.76–0.87; power −0.27 pooled; sc pseudo-bulk row fails H2) | weaker |
 | ST 3 | fraction accuracy per dataset (McFarland: InstaPrism slightly better) | mixed |
-| ST 4 | runtime and scaling (N = 50–1000) | supporting |
+| ST 4 | runtime and scaling: PALM v5f 148 / 405 / 881 / 2562 s at N = 50 / 150 / 300 / 1000 (~2.5 s per sample); TOAST/TCA ~10 s; bMIND/ENIGMA 4–9 min at N = 1000; InstaPrism ~1 min; BayesPrism ~12 min per split | supporting |
+| ST 5 | v5 with joint fractions vs v5f on Kang, Zhang, McFarland (the frozen rows; post-hoc engine change) | transparency |
+| ED 5 | BayesPrism vs InstaPrism (same model; held-out on 5 datasets + COMBAT) | reviewer pre-emption |
 | Supp. note 1 | Berry 2010 microarray: reference does not transfer, every method fails; PALM makes no false calls | negative |
 | Supp. note 2 | PTB sensitivity: lower levels add no power, raise false calls | negative |
 | Supp. note 3 | reproducibility: lock file reproduces to 1e-10; failed competitor runs listed (ENIGMA 18/130, bMIND 3, TOAST 3, TCA 1, PALM 0) | supporting |
@@ -94,7 +110,7 @@ from the main text in one clause.
 Figures: `docs/figures/paper1/` (`paper1_figures.py`): fig2_heldout, ed1_false_calls_per_dataset,
 ed2_ptb_spike_in, ed3_power, ed4_association. Fig. 1 (problem and method schematic) still to draw.
 
-## 5. Evidence map (final, 2026-11-30)
+## 5. Evidence map (updated 2026-12-01)
 
 | Claim | Evidence | Status |
 |---|---|---|
@@ -106,7 +122,11 @@ ed2_ptb_spike_in, ed3_power, ed4_association. Fig. 1 (problem and method schemat
 | Fair comparison | competitors at defaults, same NNLS fractions for DE tools; CIBERSORTx out by choice (licence / Docker), BLADE too slow (> 3 h per split) | done; state in Methods |
 | Reproducibility | clean install, lock file, 1e-10 (`comparison_reanalysis` C) | done |
 | Final code | release repository with v5 only (`program2cell-release`, local) | built; Zenodo DOI at submission |
-| Runtime | `runtime_scaling.py` | running |
+| Runtime | `runtime_convergence_2026-12-01.md` | done |
+| One fraction engine, converged | v5f (PALM-lite everywhere); joint fits unconverged in nuisance parameters, no longer used | done (post-hoc, declared) |
+| BayesPrism comparison | dev_bench `bayesprism` on Kang, McF ×2, Zhang, Tahoe tram + COMBAT | running |
+| COMBAT finding | `combat_story.py` (interferon spread vs monocyte NF-kB/TNFa) | draft; standard-workflow arms running |
+| Non-calls informative | `noncall_informative.py` | done (post-hoc) |
 | Novelty vs prior work | literature check 2023-2026 | to do (step 2) |
 | Worked example | idasanutlin / TP53 per cell line | optional panel (Fig. 1 or ED) |
 
@@ -119,13 +139,18 @@ ed2_ptb_spike_in, ed3_power, ed4_association. Fig. 1 (problem and method schemat
 4. Spatial data (Visium) not used; scRNA-seq references only (2026-11-30).
 5. CIBERSORTx high-resolution mode not run (user decision).
 6. Presubmission enquiry recommended before full submission.
+7. Report only PALM v5, in its best-performing form: v5f, PALM-lite fractions everywhere (2026-12-01).
+8. Power stays in the paper as matched-rate power (main) and own-threshold power (ED 3); not removed
+   (2026-12-01). No method change to gain power before submission (would need a new freeze).
+9. COMBAT told as a finding (interferon spread refuted, monocyte reprogramming recovered); BayesPrism run on a
+   subset (2026-12-01; overrides the earlier "InstaPrism only" choice for this purpose).
 
 ## 7. Work plan (remaining)
 
 | Step | Work | Status |
 |---|---|---|
 | 0 | Verify format limits on the current author guide | to do |
-| 1 | Final numbers | done (runtime pending) |
+| 1 | Final numbers | v5f done; BayesPrism + COMBAT standard-workflow arms running; then regenerate Fig. 2, ED, ST with v5f |
 | 2 | Literature check and claim-to-source map (nature-citation) | to do |
 | 3 | Fig. 1 schematic; Fig. 2 and ED 1-4 | Fig. 2, ED 1-4 done |
 | 4 | Main text + abstract, Online Methods | to do |
@@ -139,8 +164,11 @@ ed2_ptb_spike_in, ed3_power, ed4_association. Fig. 1 (problem and method schemat
 | Risk | Mitigation |
 |---|---|
 | Editors see a full method, not a brief one | presubmission enquiry; lead with the critique |
-| "Benchmarks only, no biology" | COMBAT real bulk in the main figure; worked example; association section in ED |
+| "Benchmarks only, no biology" | COMBAT told as a finding (interferon spread refuted by same-patient single-cell data; monocyte NF-kB/TNFa recovered); worked example; association section in ED |
+| Convergence of the Bayesian fit | resolved: reported results use PALM-lite fractions (no MCMC); joint fit documented as an option with its caveat |
+| "Why not BayesPrism / CIBERSORTx?" | BayesPrism run (ED 5); CIBERSORTx not run (licence / Docker), stated |
+| Post-hoc engine switch looks like tuning on held-out data | declared; frozen joint-fraction rows in ST 5; differences small and mixed (coverage −0.02, power +0.04) |
 | Fairness (tuned method vs default competitors) | method frozen before held-out; competitors at documented defaults; same fractions where possible |
-| "PALM is safe because it rarely calls" | matched-rate power (Fig. 2b); power limits explained (small types, small effects) |
+| "PALM is safe because it rarely calls" | matched-rate power (Fig. 2b); informative non-calls; power limits explained (small types, small effects) |
 | Novelty challenged (BLADE, Statescope) | claim calibration and the known-answer critique, not "first per-type pathway activity" (`research_plan.md` §3.6 claims to avoid) |
 | PBMC intervals conservative | state it; it errs on the safe side; Paper 2 targets it |
