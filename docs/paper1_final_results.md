@@ -201,11 +201,22 @@ PALM v5f takes about 2.5 s per sample. Per held-out run (median): InstaPrism 59 
 ## 10. PTB application (ED 2)
 
 Sources: `docs/ptb_sensitivity_2026-11-25.md`, `run_ptb.py`, `ptb_spike.py`.
-- **Design.** In-house pulmonary TB whole blood, 148 vs 148, innate programs only.
-- **Result: no calls at level 0.90.** This is an informative null for neutrophils and CD14 monocytes; the spike-in
-  shows what this design can resolve.
+- **Design.** In-house pulmonary TB whole blood: multidrug-resistant (MDR) vs drug-sensitive (DS) TB, 148 vs 148
+  (run 1), batch as a covariate, 5 innate Reactome programs, 8 cell types (COMBAT PBMC reference + neutrophils).
+- **Result: no calls at level 0.90.** No program differs between MDR and DS in bulk either (BH). PALM's interferon
+  point estimates are negative in all 8 types (−0.03 to −0.14), matching the nominal bulk decrease (−5%, p 0.08).
+- **What the design can resolve (spike-in).**
+  - A +0.3 IFN-γ shift planted in the MDR samples is recovered and called in neutrophils (+0.32 [+0.20, +0.45])
+    and CD14 monocytes (+0.36 [+0.23, +0.49]).
+  - The same shift in B, T, NK, DC or CD16 monocytes is not resolvable.
+  - There are no wrong-sign calls and no calls on 52 near-zero planted pairs. In one spike-in, a strong neutrophil
+    shift leaked into 3 minor-type calls.
+- **Reading.** The null is informative for neutrophils and CD14 monocytes: no innate-program difference of +0.3
+  between MDR and DS.
 - **Lowering the level adds little power.**
-  - At 0.80 the worst known-answer dataset breaks the safety rule (false calls ≤ 0.10).
+  - At 0.80 there are still 0 calls on PTB, and held-out power gains only +0.02.
+  - False calls rise to 0.035 at 0.80 and 0.059 at 0.67, and at 0.80 the worst known-answer dataset breaks the
+    safety rule (false calls ≤ 0.10).
   - The level stays at 0.90.
 
 ## 11. Failed runs (Supp. note 3)

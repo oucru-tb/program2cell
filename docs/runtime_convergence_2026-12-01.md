@@ -85,9 +85,9 @@ and the association section already used PALM-lite.
 | Zhang (null truth) | joint | 0.993 | 0.037 | – | – | – | 0.817 |
 | | lite | 0.979 | 0.026 | – | – | – | 0.752 |
 
-Lite minus joint, paired over 40 dataset-splits (95% bootstrap CI): coverage −0.022 [−0.035, −0.009]; false calls
-−0.002 [−0.012, +0.008]; power +0.042 [−0.008, +0.092] (n = 30); AUROC +0.044 [+0.000, +0.122] (n = 10); width
-−0.015; r −0.032 [−0.058, −0.008].
+Lite minus joint, paired over 40 dataset-splits (95% bootstrap CI): coverage −0.022 [−0.036, −0.009]; false calls
+−0.002 [−0.013, +0.008]; power +0.042 [−0.008, +0.092] (n = 30); AUROC +0.044 [+0.000, +0.111] (n = 10; ST 5 bootstrap); width
+−0.015; r −0.032 [−0.058, −0.007].
 
 **Decision (user rule: keep the best-performing approach):** PALM-lite fractions on every dataset. False calls are
 the same, power and AUROC are equal or higher, and coverage stays above the 0.85 target everywhere (lowest 0.871).

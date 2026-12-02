@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "program2cell"
+version = "1.0.0"
+description = "Calibrated per-cell-type program activity and treatment effects from bulk RNA-seq (PALM, freeze v5)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pandas>=2.0",
+  "jax>=0.4.30",
+  "jaxlib>=0.4.30",
+  "numpyro>=0.15",
+  "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+sc = ["anndata>=0.10"]
+progeny = ["decoupler>=2.0"]
+gpu = ["jax[cuda12]>=0.4.30"]   # NVIDIA GPU, Linux or WSL2 only
+dev = ["pytest>=7", "nbformat>=5", "nbconvert>=7", "ipykernel>=6", "anndata>=0.10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+program2cell = ["compare/R/*.R"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: runs NUTS (minutes); skip with -m \"not slow\""]

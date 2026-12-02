@@ -7,7 +7,7 @@ Model rows (dataset means, then mean):        BayesPrism   InstaPrism
   sign agreement                               0.967        0.967
   fraction RMSE                                0.048        0.040
   fraction Pearson                             0.925        0.949
-  runtime per split (s; 4 cores, shared box)   1433         47
+  runtime per held-out run, median (s; 4 cores) 1279        59   (ST 4)
 
 Matched-rate power (deconvolve + Welch t-test score, oracle threshold, same 40 known-program splits):
   null rate 0.022: BayesPrism 0.650, InstaPrism 0.656, diff -0.006 [-0.025, +0.013]; PALM 0.857 on the same splits
