@@ -1,0 +1,23 @@
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & \multicolumn{5}{c}{RMSE} & \multicolumn{5}{c}{Per-type Pearson $r$} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Dataset & PALM-lite & InstaPrism & BayesPrism & CIBERSORT & NNLS & PALM-lite & InstaPrism & BayesPrism & CIBERSORT & NNLS \\
+\midrule
+McFarland idasanutlin & 0.025 & 0.023 & 0.026 & \textbf{0.023} & 0.034 & 0.98 & 0.97 & 0.96 & 0.96 & 0.95 \\
+McFarland trametinib & 0.026 & \textbf{0.011} & 0.011 & 0.017 & 0.053 & 0.98 & 0.99 & 0.99 & 0.99 & 0.90 \\
+Tahoe encorafenib & 0.016 & \textbf{0.016} & -- & 0.019 & 0.026 & 0.98 & 0.98 & -- & 0.97 & 0.95 \\
+Tahoe gemcitabine & \textbf{0.014} & 0.015 & -- & 0.018 & 0.023 & 0.98 & 0.98 & -- & 0.97 & 0.95 \\
+Tahoe RMC-6236 & 0.025 & \textbf{0.025} & -- & 0.031 & 0.034 & 0.96 & 0.95 & -- & 0.94 & 0.93 \\
+Tahoe trametinib & 0.025 & \textbf{0.025} & 0.037 & 0.031 & 0.041 & 0.95 & 0.95 & 0.87 & 0.94 & 0.89 \\
+Kang IFN-$\beta$ & \textbf{0.047} & 0.053 & 0.064 & 0.073 & 0.102 & 0.66 & 0.61 & 0.56 & 0.51 & 0.43 \\
+Zhang paclitaxel & \textbf{0.049} & 0.088 & 0.103 & 0.090 & 0.091 & 0.94 & 0.83 & 0.79 & 0.85 & 0.84 \\
+Parse GM-CSF & 0.133 & \textbf{0.101} & -- & 0.105 & 0.145 & 0.75 & 0.80 & -- & 0.72 & 0.54 \\
+Parse IFN-$\beta$ & 0.147 & 0.120 & -- & \textbf{0.119} & 0.141 & 0.67 & 0.65 & -- & 0.65 & 0.60 \\
+Parse IFN-$\gamma$ & 0.161 & \textbf{0.122} & -- & 0.123 & 0.159 & 0.72 & 0.76 & -- & 0.72 & 0.61 \\
+Parse IL-4 & 0.110 & \textbf{0.087} & -- & 0.092 & 0.128 & 0.75 & 0.80 & -- & 0.74 & 0.63 \\
+Parse TNF-$\alpha$ & 0.128 & 0.096 & -- & \textbf{0.089} & 0.136 & 0.72 & 0.81 & -- & 0.77 & 0.57 \\
+\midrule
+Mean (13 datasets) & 0.070 & \textbf{0.060} & 0.048 & 0.064 & 0.086 & 0.85 & 0.85 & 0.84 & 0.83 & 0.75 \\
+\bottomrule
+\end{tabular}

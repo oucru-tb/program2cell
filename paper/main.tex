@@ -1,0 +1,279 @@
+% Nature Methods Brief Communication: program2cell / PALM v5
+% Build: tectonic main.tex   (bibliography: refs.bib; figures from ../docs/figures/paper1/)
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[numbers,sort&compress,super]{natbib}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\usepackage{setspace}
+\usepackage{xcolor}
+\graphicspath{{../docs/figures/paper1/}}
+\renewcommand{\figurename}{Fig.}
+\newcommand{\edfig}[1]{Extended Data Fig.~#1}
+\newcommand{\supnote}[1]{Supplementary Note~#1}
+\newcommand{\suptab}[1]{Supplementary Table~#1}
+\onehalfspacing
+
+\title{\textbf{Calibrated cell-type pathway effects from bulk RNA-seq}}
+\author{[Author names and affiliations to be added]}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Bulk RNA-seq studies often ask which cell types change a pathway, typically answered by deconvolution and
+per-cell-type tests. Across 13 datasets with known per-cell-type truth, this practice called about half of unchanged
+cell-type--pathway pairs. program2cell calibrates per-cell-type program effects on reference donors with a known
+answer. On held-out data it called 2\% of unchanged pairs with calibrated intervals; in real sepsis blood it avoided a
+widespread false interferon finding.
+\end{abstract}
+
+% ---------------------------------------------------------------- main text (no headings)
+Bulk transcriptomes of blood and tissue remain the largest patient cohorts, and their most common follow-up question
+is cellular: which cell types change which pathway between disease and health, or between treatment arms? A bulk
+program change is the sum of two parts, more cells of a type (composition) and cells of a type responding
+(intrinsic), and the bulk alone does not say which (Fig.~\ref{fig:method}a). The usual answer deconvolves the bulk
+into cell types\cite{newman2015cibersort,chu2022bayesprism,hu2024instaprism}, scores a pathway such as a
+PROGENy\cite{schubert2018progeny} footprint in each type, and tests the scores between groups; cell-type-specific
+differential-expression tools\cite{li2019toast,rahmani2019tca,wang2021bmind,wang2023enigma} do the same at the gene
+level. Deconvolution benchmarks score fractions or expression profiles\cite{avila2020benchmark,jin2021deconv,meng2023ctsde},
+not whether the resulting per-cell-type calls are right. Because a change in one type leaks into the estimates of the
+others, these calls can spread a single response across all types.
+
+program2cell splits a bulk program change into cell types with an interval that is checked against a known answer
+(Fig.~\ref{fig:method}b). Its model, PALM, estimates each sample's cell mix from a single-cell reference; each
+gene's reads are then reallocated to cell types and a program shift is estimated per type. Reallocation attenuates
+and leaks, so the shift is calibrated on reference donors who are not in the study, thinned into a synthetic bulk and a
+known answer. Treatment effects are then unmixed across samples where the design identifies them, and their 90\%
+intervals are widened by the leakage error measured in simulated cohorts with this study's composition and design.
+Statistically, the cell mix enters the effect step as a cut, not as a joint posterior\cite{plummer2015cut}
+(Online Methods).
+
+To test the calls, we built 13 known-answer datasets from perturbation experiments with single-cell readouts: pooled
+cancer cell lines (MIX-Seq\cite{mcfarland2020}, Tahoe-100M\cite{zhang2025tahoe}) and blood (interferon-$\beta$
+stimulated PBMC\cite{kang2018}, cytokine-stimulated PBMC, paclitaxel-treated patients\cite{zhang2021tnbc}).
+Donors were split at random into a reference and a study; each study specimen was thinned into a bulk and an
+independent per-type truth (Fig.~\ref{fig:method}c). The method was frozen on development splits and evaluated once
+on held-out splits with pre-registered decision rules; the reported fraction engine and the cell-type-specific tools
+and BayesPrism as comparators were added afterwards (Online Methods). On held-out data, current practice called
+changes in 42--58\% of unchanged cell-type--program pairs, and cell-type-specific tools in 10--51\% (pipelines run on
+all 13 datasets); PALM called 2.1\%
+(Fig.~\ref{fig:results}a, \edfig{1}). PALM's 90\% intervals met the pre-registered coverage target of 0.85 on every dataset (0.871--1.000,
+mean 0.960; below the nominal 0.90 on two; Fig.~\ref{fig:results}c), whereas t-test intervals of current practice
+covered 26--42\% (\suptab{1}). Practice
+has high nominal power only because it calls most pairs. When every pipeline was given an oracle threshold that
+matched PALM's false-call rate, PALM's power was highest by point estimate (0.68), tied with CIBERSORT + score
+(0.64) and above the other pipelines run on all datasets (0.35--0.54; Fig.~\ref{fig:results}b); at more permissive
+rates the others caught up, and at a rate of 0.10 CIBERSORT + score led (\edfig{3}). PALM ranked responders at least as well as these pipelines (AUROC 0.815 on the three datasets with known
+responders and non-responders). BayesPrism gave the same effects as InstaPrism (\edfig{5}), and three in four of
+PALM's non-calls excluded a change of 0.2 or more (\edfig{6}).
+
+COMBAT\cite{combat2022} provides real whole-blood bulk RNA-seq with single-cell data from the same people. In sepsis
+versus healthy volunteers, the standard workflow (InstaPrism or BayesPrism followed by a t-test) called 35--38 of 49
+pairs per patient subset, 28--29 of them on pairs that did not change in the single-cell data
+(Fig.~\ref{fig:results}d). The most consistent false finding was an interferon (JAK-STAT) increase in all seven
+circulating cell types, called in 70--100\% of subsets, while the single-cell change was $-0.03$ to $+0.03$ in every
+type (Fig.~\ref{fig:results}e); bMIND and ENIGMA called it in five and three types. The bulk carries an interferon
+signal that the single-cell data do not place in these cell types; PALM's estimates picked it up (+0.11 to +0.15),
+but its intervals did not call it, except in CD4 T cells in half of the subsets. The changes the single-cell data do show are myeloid:
+CD14 monocyte NF-$\kappa$B down ($-0.27$) and TNF-$\alpha$ up ($+0.28$), consistent with sepsis monocyte
+reprogramming\cite{reyes2020sepsis}, and smaller dendritic-cell changes. PALM called the two monocyte changes in half
+of the subsets and none of the dendritic-cell changes; the standard workflow found the TNF-$\alpha$ increase and, with
+InstaPrism, most dendritic-cell changes, but the NF-$\kappa$B decrease in only 10\% of subsets. PALM made 1.8 calls per subset (0.7 on
+unchanged pairs); the standard workflow found more true changes (3.3--4.4 versus 1.0) at seven to eight false calls
+for each (\supnote{4}).
+
+Calibration has a price that the intervals make visible. Changes in minor cell types are attenuated in bulk and need
+large studies; in a 148 versus 148 whole-blood tuberculosis cohort, planted shifts were recoverable in neutrophils
+and CD14 monocytes only (\edfig{2}). A cell type missing from the reference cannot be detected, and associations
+with a continuous sample variable are less well controlled (false calls 0.12--0.19, \edfig{4}). We switched the
+reported fraction engine to the fast approximation after the held-out evaluation, because three of the four stored
+Bayesian fits had not converged and one engine for all datasets was preferable; the change is declared and its effect
+shown (\suptab{5}). program2cell runs in about 2.5\,s per sample, needs only bulk counts, a single-cell reference with
+donors and a set of gene programs, and returns per-type effects with calibrated intervals together with the changes
+its design cannot resolve.
+
+% ---------------------------------------------------------------- references (main text and Methods share numbering)
+\bibliographystyle{naturemag}
+{\small\bibliography{refs}}
+
+\clearpage
+% ---------------------------------------------------------------- figures
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig1_method.pdf}
+\caption{\textbf{The problem, the method and the known-answer benchmark.} \textbf{a}, A bulk program change mixes
+composition and intrinsic change. When only monocytes respond, deconvolution followed by a per-type score and a
+t-test spreads the change over every type; PALM reports per-type effects with calibrated 90\% intervals.
+\textbf{b}, PALM v5: PALM-lite cell fractions, reallocation of each gene's reads to cell types, calibration on
+reference donors with a known answer, and effects that undo leakage across samples, with intervals widened by
+simulated cohorts of the study's own design. \textbf{c}, Benchmark construction: donors split into reference and
+study; each study specimen thinned 50/50 into a bulk and a per-type truth; development and held-out splits kept
+apart; COMBAT real whole blood as the real-bulk test.}
+\label{fig:method}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig2_heldout.pdf}
+\caption{\textbf{Held-out evaluation and real whole blood.} \textbf{a}, Share of unchanged pairs
+($|\beta|<0.05$) called, per pipeline; bars, mean over 13 datasets; dots, datasets. Dashed line, 0.10.
+\textbf{b}, Power on the known program at a false-call rate matched to PALM's (0.022) with an oracle threshold per
+dataset and pipeline (7 datasets with a known program). \textbf{c}, Coverage of PALM's 90\% intervals per dataset.
+\textbf{d}, COMBAT sepsis versus healthy volunteers, platform-corrected whole-blood bulk: calls per patient subset
+(mean over 10 subsets of 20 donors), split into calls on unchanged pairs and other calls. \textbf{e}, Share of subsets
+with a call per workflow and pair, for JAK-STAT in seven cell types and the two true CD14 monocyte changes; orange,
+calls on unchanged pairs; blue, right-sign calls on a true change. Subsets share patients, so recurrence measures
+robustness, not replication. Practice pipelines call at BH $q<0.1$; PALM calls when its interval excludes 0.}
+\label{fig:results}
+\end{figure}
+
+\clearpage
+% ---------------------------------------------------------------- Online Methods
+\section*{Online Methods}
+
+\paragraph{Overview.} program2cell estimates, for each cell type $c$ and gene program $p$, the change $\beta_{cp}$
+between two groups in the program activity $\delta$ of the cells of type $c$, from bulk counts $Y$ ($N$ samples
+$\times$ $G$ genes), reference profiles $B$ ($C\times G$, one row per cell type, each row summing to one) built from
+a single-cell reference with donor labels, and program weights $W$ ($P\times G$). The reported method is freeze
+v5 (\texttt{program\_deconvolution(\ldots, engine="lite")}, \texttt{estimator="v5"}, the package default). Every step
+below is defined in the code; \supnote{1} gives the equations.
+
+\paragraph{Cell fractions.} Read fractions $\pi_n$ (the share of sample $n$'s reads from each type on the modelled
+genes) are estimated by PALM-lite, the maximum-likelihood fit of $y_n\sim\mathrm{Mult}(n_n,\pi_nB)$ by EM with
+SQUAREM acceleration, run to $\max|\Delta\pi|<10^{-8}$ or 2,000 iterations. The full Bayesian PALM model (negative-binomial mixture with shared
+program activity, fitted with NUTS in NumPyro\cite{phan2019numpyro}) is available as an option and returns posterior
+fraction draws; it was not used for the reported results (\supnote{9}). Genes are selected by a Fisher-information
+criterion (1,000 genes in the benchmarks).
+
+\paragraph{Reallocation.} Each gene's reads are split between types in proportion to $\pi_{nc}B_{cg}$, and the
+per-type program shift $\hat\delta_{nc}$ is the multinomial maximum-likelihood shift of the reallocated counts against
+$B_c$ along the program weights (Newton steps, ridge $10^{-3}$). The same estimator defines the truth in every
+benchmark, so methods differ only in how they split reads.
+
+\paragraph{Calibration.} Reference donors not in the study, with at least 20 cells of every type, form a calibration
+set (one specimen per donor, at most 300 donors, 5 donor folds). For fold $k$, profiles are rebuilt without fold $k$;
+each calibration specimen's per-type counts are binomially thinned 50/50\cite{thinning}. One half, summed over types,
+is a synthetic bulk analysed with PALM-lite's own fractions (so fraction error enters the calibration); the other half
+gives the true shift. A ridge map per $(c,p)$ takes $\hat\delta$ to the truth scale; activity intervals are split
+conformal with out-of-fold residuals.
+
+\paragraph{Effects and intervals.} Two routes estimate $\beta$. The calibrated route takes the treatment contrast of
+calibrated activity. The unmixed route regresses reallocated activity on the closed-form leakage operator $A_n$ (the
+derivative of reallocated activity with respect to true shifts, which depends on $\pi_n$), with type effects shrunk
+toward a shared effect by REML, and a nonlinear correction. A design check builds about ten synthetic cohorts from
+the reference specimens with this study's fractions, group sizes and planted null, shared and localised effects; per
+program, the route with the narrower simulation-calibrated interval is chosen, and a type whose unmixed estimate falls
+outside its calibrated interval keeps the calibrated result. In v5, the calibrated-route interval is
+$\max\{\text{conformal},\ (q^2+(t\,\mathrm{se})^2)^{1/2}\}$, where $q$ is the 90\% quantile of the absolute simulated
+leakage error over the design-check cohorts whose largest planted effect does not exceed the study's largest
+calibrated effect for that program. A pair is called when its 90\% interval excludes 0. Covariates and paired designs
+enter both routes; a decomposition into composition and intrinsic parts and a robustness value per call are reported.
+
+\paragraph{Known-answer benchmarks.} Thirteen datasets (\supnote{2}): McFarland MIX-Seq\cite{mcfarland2020}
+idasanutlin (p53 up in the three TP53 wild-type lines) and trametinib (MAPK down in all six lines), 20 of 40 paired
+mixtures per split; Tahoe-100M\cite{zhang2025tahoe} plate 3, nine lines, trametinib, gemcitabine, encorafenib and
+RMC-6236 at 5\,$\mu$M, 20 mixtures per split; Kang interferon-$\beta$ PBMC\cite{kang2018}, 4 of 8 donors; Parse
+Biosciences 10M PBMC cytokines (IFN-$\gamma$, IFN-$\beta$, TNF-$\alpha$, GM-CSF, IL-4), 6 of 12 donors; and Zhang
+paclitaxel blood\cite{zhang2021tnbc}, 10 of 21 patients, pre versus post treatment (no known program). Pseudo-bulk
+tables per donor and cell type were built from the single-cell counts (data from pertpy\cite{heumos2023pertpy} where
+available). For each split (random seed = split), donors were split into reference and study; reference profiles and
+calibration used reference donors only (control or pre-treatment cells, as with a resting atlas). Each study specimen
+was thinned 50/50: one half summed over types gave the bulk, with its real composition, and the other half the per-type
+truth $\delta$; the truth $\beta$ is its treatment contrast. Programs were PROGENy\cite{schubert2018progeny} top-500
+weights for seven pathways (JAK-STAT, NF-$\kappa$B, TNF-$\alpha$, TGF-$\beta$, hypoxia, p53, MAPK).
+
+\paragraph{Held-out protocol.} Splits 0--29 and 40--49 were used before the final freeze (20--29 and 40--49 as
+held-out splits of earlier freezes, then for development). Freeze v5 was fixed with a written decision rule (coverage
+$\ge0.85$ and false calls $\le0.10$ on every dataset; no loss of safety against freeze v2; superior power) before
+splits 30--39 were run; it passed (\supnote{3}). An interim look at part of the runs was taken before all had finished;
+rule and code were unchanged. The stored v5 rows for Kang, Zhang and both McFarland datasets used joint Bayesian
+fractions. Three of these fits had not converged (maximum R-hat over all parameters: McFarland idasanutlin
+$6\times10^{10}$, trametinib $10^{8}$, Zhang 2.08; Kang 1.01; fraction R-hat median 1.00). After the held-out
+evaluation we reran these four datasets with PALM-lite fractions, the engine already used for the other nine, and
+report that form throughout (``v5f''). This is a post-hoc change of the fraction engine, not of the estimator; frozen
+and reported rows are compared in \suptab{5}. The cell-type-specific tools and BayesPrism were run on splits 30--39
+after the pre-registered evaluation.
+
+\paragraph{Comparison pipelines.} Current practice: InstaPrism\cite{hu2024instaprism},
+BayesPrism\cite{chu2022bayesprism} (five datasets), CIBERSORT\cite{newman2015cibersort} and NNLS, with per-type
+program activity scored by the same estimator as PALM from each method's per-type expression (InstaPrism,
+BayesPrism) or from reallocation with its fractions (CIBERSORT, NNLS), and a bulk score without deconvolution; scores
+were tested between groups with a Welch t-test (one value per donor). Cell-type-specific differential expression: TOAST\cite{li2019toast},
+TCA\cite{rahmani2019tca}, bMIND\cite{wang2021bmind} and ENIGMA\cite{wang2023enigma} on NNLS fractions, with
+per-type log fold changes scored by a univariate linear model (decoupleR ULM\cite{badia2022decoupler}). All used the
+same reference donors, genes and truth, and called at Benjamini--Hochberg $q<0.1$. Failed runs are listed in
+\supnote{10}.
+
+\paragraph{Metrics.} Coverage: share of pairs whose interval contains $\beta$. False calls: share of pairs with
+$|\beta|<0.05$ that were called. Power: share of known-program pairs with $|\beta|\ge0.1$ called with the right
+sign. AUROC: ranking of responder versus non-responder types on the known program. Matched-rate power (post hoc):
+each pipeline's statistic was thresholded per dataset at the value giving the target false-call rate on pooled
+unchanged pairs (an oracle unavailable in practice). Means are over splits, then datasets; 95\% CIs are paired
+bootstraps over dataset $\times$ split.
+
+\paragraph{COMBAT real bulk.} 125 whole-blood bulk RNA-seq samples with PBMC single-cell data from the same
+specimens\cite{combat2022}; sepsis versus healthy volunteers; seven PBMC types. Each split drew 20 study donors;
+reference, calibration and a per-gene platform offset (bulk versus single-cell pseudo-bulk) came from the other
+donors. Truth: the single-cell per-type contrast of the study donors. Raw, offset-corrected and self-corrected bulk
+were analysed (\supnote{4}). Splits share patients.
+
+\paragraph{Software and reproducibility.} program2cell is written in Python (JAX, NumPyro); comparison methods ran in
+R. With the pinned versions, the release repository reproduces the reported run on Kang split 30 to $5\times10^{-11}$
+with identical calls. Run times are in \suptab{4}.
+
+\paragraph{Reporting summary.} Further information is available in the Nature Portfolio Reporting Summary.
+
+\section*{Data availability}
+Kang, McFarland and Zhang data are public (via pertpy); Tahoe-100M from the Arc Virtual Cell Atlas; Parse 10M PBMC
+from Parse Biosciences; COMBAT from Zenodo (record 6120249). The tuberculosis cohort (\edfig{2}) is under controlled
+access [details to be added]. Derived benchmark tables and all result files are in the code repository.
+
+\section*{Code availability}
+program2cell, the scripts that reproduce every number and figure, and a tutorial notebook are available at
+[repository URL and Zenodo DOI to be added] under the MIT licence.
+
+\section*{Author contributions, competing interests, acknowledgements}
+[To be added.]
+
+\clearpage
+% ---------------------------------------------------------------- Extended Data
+\section*{Extended Data}
+\setcounter{figure}{0}
+\renewcommand{\figurename}{Extended Data Fig.}
+
+\begin{figure}[h]\centering\includegraphics[width=0.85\textwidth]{ed1_false_calls_per_dataset.pdf}
+\caption{\textbf{False calls per dataset and pipeline.} Share of unchanged pairs ($|\beta|<0.05$) called, held-out
+splits 30--39. Practice pipelines call at BH $q<0.1$; PALM when its 90\% interval excludes 0.}\end{figure}
+
+\begin{figure}[h]\centering\includegraphics[width=0.6\textwidth]{ed2_ptb_spike_in.pdf}
+\caption{\textbf{What a whole-blood design can resolve.} Pulmonary tuberculosis, multidrug-resistant versus
+drug-sensitive (148 versus 148): a +0.3 IFN-$\gamma$ shift planted in one cell type at a time in the resistant
+samples, estimate and 90\% interval. The shift is recovered and called in neutrophils and CD14 monocytes and is not
+resolvable in minor types. Without planting, no program differed between the groups (\supnote{7}).}\end{figure}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{ed3_power.pdf}
+\caption{\textbf{Power.} \textbf{a}, At each pipeline's own threshold (practice pipelines reach high power by calling
+most pairs, Fig.~2a). \textbf{b},\textbf{c}, At matched false-call rates 0.05 and 0.10 with oracle thresholds; at
+0.10 CIBERSORT + score is ahead of PALM ($-0.079$ [$-0.143$, $-0.015$]).}\end{figure}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{ed4_association.pdf}
+\caption{\textbf{Association with a sample variable.} False-call rate per arm and held-out split (50--59). PALM
+unmixing reduces false associations relative to InstaPrism + correlation and GSVA\cite{hanzelmann2013gsva} +
+Spearman, but stays above 0.10 (\supnote{6}).}\end{figure}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{ed5_bayesprism.pdf}
+\caption{\textbf{BayesPrism and InstaPrism.} \textbf{a}, Correlation of per-type effects with the truth per held-out
+split (50 splits, five datasets). \textbf{b}, Power at the matched false-call rate 0.022 per dataset.}\end{figure}
+
+\begin{figure}[h]\centering\includegraphics[width=0.7\textwidth]{ed6_noncalls.pdf}
+\caption{\textbf{Informative non-calls.} Share of PALM's non-calls whose 90\% interval lies within $\pm0.2$ (rules out
+a change of 0.2 or more) per dataset; right, share of these with a true change of at least 0.2 (post hoc).}\end{figure}
+
+\end{document}
