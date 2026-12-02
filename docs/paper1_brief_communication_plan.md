@@ -54,13 +54,15 @@ Title candidates:
    rate with higher responder AUROC.
 4. **Real bulk: the COMBAT finding (headline of Fig. 2, rewritten 2026-12-01).** Sepsis vs healthy, whole-blood
    bulk with single-cell truth from the same people. Cell-type-specific methods report a JAK-STAT (interferon)
-   increase in nearly every circulating immune cell type (B, CD14/CD16 monocytes, CD4/CD8 T, NK, DC; called in
-   40-100% of patient subsets by bMIND, ENIGMA, TOAST), while the single-cell data show no JAK-STAT change in any
-   of them (true change ~0.02). The bulk interferon signal is real but cannot be placed in PBMC types. PALM's
-   estimate picks it up too (+0.14) but its intervals do not call it (exception: CD4 T in half the subsets, stated).
+   increase in nearly every circulating immune cell type (InstaPrism / BayesPrism + t-test: all 7 types in 70-100%
+   of patient subsets; bMIND 5 types, ENIGMA 3, TOAST 3 at 50%), while the single-cell data show no JAK-STAT change
+   in any of them (true change −0.03 to +0.03). The bulk interferon signal is real but cannot be placed in PBMC
+   types. PALM's estimate picks it up too (+0.11 to +0.15) but its intervals do not call it (exception: CD4 T in
+   half the subsets, stated).
    The true changes are in monocytes: CD14 monocyte NF-kB down (-0.27) and TNFa up (+0.28), the known sepsis
    monocyte reprogramming; PALM calls both in half the subsets on platform-corrected bulk. TNFa up is also found
-   by the standard workflow (InstaPrism / BayesPrism + t-test, every subset); NF-kB down only by PALM (others 0-10%).
+   by the standard workflow (InstaPrism / BayesPrism + t-test, every subset); NF-kB down mainly by PALM (others 0-10%).
+   DC changes (0.13-0.27): PALM calls none; InstaPrism + t-test calls most (80-100% of subsets), stated.
    The standard workflow (InstaPrism or BayesPrism + t-test) does the same: JAK-STAT up in all 7 types in 70-100%
    of subsets, 35-38 calls per subset on platform-corrected bulk, 28-29 of them on unchanged pairs; it also
    finds more true changes than PALM (3.3-4.4 vs 1.0 per subset), stated. Subsets overlap in
@@ -84,10 +86,10 @@ from the main text in one clause.
 | False calls on unchanged pairs, 13 datasets, PALM vs 8 pipelines | PALM 0.021 (v5f; frozen joint rows 0.022); TOAST 0.095, TCA 0.14, bMIND 0.26, NNLS 0.42, CIBERSORT 0.53, InstaPrism 0.54, ENIGMA 0.51, bulk score 0.58 | Fig. 2a |
 | Power at a matched false-call rate (0.022, oracle threshold for every pipeline) | PALM 0.68 (v5f), highest; CIBERSORT 0.64 (tie, +0.04 [−0.03, +0.13]); others 0.35–0.54 (PALM +0.14 to +0.34); BayesPrism 0.65 on its 5 datasets, PALM +0.21 [+0.11, +0.31] | Fig. 2b |
 | Coverage of the 90% interval, per dataset | 0.871–1.000, mean 0.960 (v5f; current practice t-test intervals 0.26–0.42) | Fig. 2c |
-| Real whole-blood bulk (COMBAT): the interferon finding | practice tools call JAK-STAT up in 6-7 PBMC types, truth ~0; PALM does not; CD14 monocyte NF-kB down called mainly by PALM (50% vs 10% for InstaPrism/BayesPrism + t-test; TNFa up also by them, 100%); calls per split PALM 1.8 (0.7 on unchanged pairs) vs TOAST 3.0, TCA 8.3, ENIGMA 15.9, bMIND 23.9, BayesPrism + t-test 34.9, InstaPrism + t-test 38.0 | Fig. 2d–e (headline; e = per-pair dot matrix: interferon calls in every type vs CD14 monocyte changes) |
+| Real whole-blood bulk (COMBAT): the interferon finding | InstaPrism/BayesPrism + t-test call JAK-STAT up in all 7 PBMC types (bMIND 5, ENIGMA 3), truth −0.03 to +0.03; PALM calls only CD4 T, in 50% of subsets; CD14 monocyte NF-kB down called mainly by PALM (50% vs 10% for InstaPrism/BayesPrism + t-test; TNFa up also by them, 100%); calls per split PALM 1.8 (0.7 on unchanged pairs) vs TOAST 3.0, TCA 8.3, ENIGMA 15.9, bMIND 23.9, BayesPrism + t-test 34.9, InstaPrism + t-test 38.0 | Fig. 2d–e (headline; e = per-pair dot matrix: interferon calls in every type vs CD14 monocyte changes) |
 | Informative non-calls | 75% of non-calls rule out a change ≥ 0.2 (0.2% wrong) | one sentence; ED 6 |
-| Responder ranking (AUROC on the known program) | PALM 0.815 (v5f), highest of 9 (InstaPrism 0.78, TCA 0.65, bMIND 0.48, ENIGMA 0.40) | text |
-| Association with a sample variable (held-out 50-59) | false associations 0.66–0.75 (InstaPrism + correlation) -> 0.12–0.19, ranking kept; both pre-registered rules pass | one sentence, ED 4 |
+| Responder ranking (AUROC on the known program) | PALM 0.815 (v5f), highest of the 8 pipelines run on all 13 datasets (InstaPrism 0.78, TCA 0.65, bMIND 0.48, ENIGMA 0.40) | text |
+| Association with a sample variable (held-out 50-59) | false associations 0.66–0.75 (InstaPrism + correlation) -> 0.12–0.19 (3 primary rows; 0.12–0.20 on all 5), ranking kept; both pre-registered rules pass | one sentence, ED 4 |
 | Fraction accuracy | PALM-lite comparable to InstaPrism/CIBERSORT (best on 3/13; mean RMSE 0.070 vs 0.060); joint-fit claim dropped | one clause, ST 3 |
 | Held-out protocol | method frozen before held-out splits; decision rules pre-registered; v4 failed and was not adopted | text + Methods |
 
@@ -107,7 +109,7 @@ from the main text in one clause.
 | ED 5 | BayesPrism vs InstaPrism (same model; 50 held-out splits + COMBAT): effect r 0.853 vs 0.852, matched-rate power 0.65 vs 0.66, COMBAT 34.9 vs 38.0 calls; t-test false calls 0.65 vs 0.64, with the PALM module 0.026 vs 0.027; interchangeable (`benchmarks/dev/bayesprism_ed5.txt`) | reviewer pre-emption |
 | ED 6 | informative non-calls per dataset (share of non-calls ruling out a change ≥ 0.2; wrong 0-2.1%) | supporting |
 | Supp. note 1 | Berry 2010 microarray: reference does not transfer, every method fails; PALM makes no false calls | negative |
-| Supp. note 2 | PTB sensitivity: lower levels add no power, raise false calls | negative |
+| Supp. note 2 | PTB sensitivity: lower levels add little power (+0.02 at 0.80), raise false calls (frozen v5 reruns) | negative |
 | Supp. note 3 | reproducibility: lock file reproduces to 1e-10; failed competitor runs listed (ENIGMA 18/130, bMIND 3, TOAST 3, TCA 1, PALM 0) | supporting |
 | Methods | v5 pipeline; cut-model framing; matched-rate analysis (post-hoc, oracle) | |
 
@@ -158,7 +160,7 @@ ed2_ptb_spike_in, ed3_power, ed4_association. Fig. 1 (problem and method schemat
 | 2 | Literature check and claim-to-source map (nature-citation) | to do |
 | 3 | Fig. 1 schematic; Fig. 2 and ED 1-4 | Fig. 2, ED 1-4 done |
 | 4 | Main text + abstract, Online Methods | to do |
-| 5 | Supplementary tables ST 1-4 | to do (sources exist) |
+| 5 | Supplementary tables ST 1-5 (+ ST 1b) | done (`docs/tables/paper1/`) |
 | 6 | Code release: push release repo, tag, Zenodo DOI, licence | repo built locally; push on user request |
 | 7 | Mock review, statistics check, data availability | to do |
 | 8 | Presubmission enquiry, then submission | to do |

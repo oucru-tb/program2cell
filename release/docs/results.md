@@ -12,9 +12,10 @@ PALM-lite fractions on every dataset. Held-out benchmark splits 30-39 (scored on
   ST 5 (section 8).
 
 **Reproducibility.**
-- With `requirements-lock.txt`, the release repository reproduces the dev results exactly: max difference 5e-11
-  and identical calls on Kang split 30.
-- The earlier fresh-install check reproduced the held-out results to 1e-10.
+- With `requirements-lock.txt`, the release repository reproduces the reported v5f run on Kang split 30: max
+  difference 5e-11 and identical calls (checked against the development repository's rows).
+- An earlier fresh-install check reproduced one frozen held-out run (Kang split 30) to 1.2e-10 with identical calls
+  (`comparison_reanalysis_2026-11-26.md` section C).
 
 ## 1. Held-out benchmark, 13 datasets (Fig. 2a-c, ST 1)
 
@@ -62,7 +63,7 @@ dataset that sets its false-call rate to the target. Differences are PALM minus 
 | ENIGMA + ULM | 0.459 | +0.204 [+0.103, +0.305] |
 | Bulk score | 0.443 | +0.242 [+0.131, +0.358] |
 | TCA + ULM | 0.353 | +0.335 [+0.251, +0.420] |
-| BayesPrism + score (5 datasets only) | 0.650 | +0.207 [+0.114, +0.306] |
+| BayesPrism + score (5 datasets only) | 0.650 | +0.207 [+0.114, +0.306], paired on its 40 splits (PALM 0.857 there) |
 
 - At a target rate of 0.05, PALM has 0.712 and CIBERSORT + score 0.764: −0.054 [−0.126, +0.024], a tie.
 - At 0.10, CIBERSORT + score is ahead: 0.793 vs 0.716, −0.079 [−0.143, −0.015].
@@ -101,6 +102,9 @@ On raw bulk: PALM 0.8 calls (0.1 on unchanged pairs); InstaPrism + t-test 30.2 (
 - **True changes.** These are in CD14 monocytes: NF-κB −0.27 and TNFα +0.28; DC changes are 0.13–0.27.
   - NF-κB down: called mainly by PALM (50% of subsets); InstaPrism / BayesPrism + t-test 10%, others 0%.
   - TNFα up: called by PALM in 50% of subsets and by InstaPrism / BayesPrism + t-test in 100%.
+  - DC changes (NF-κB −0.13, TGF-β +0.13, hypoxia +0.13, TNFα +0.27): PALM calls none. InstaPrism + t-test calls
+    DC hypoxia and TNFα in 100% of subsets and NF-κB in 80%; BayesPrism + t-test TNFα 100%, hypoxia 70%; ENIGMA
+    TGF-β 80%.
 - The standard workflow finds more true changes than PALM (3.3–4.4 vs 1.0 per split), at about 7–8 false calls
   on unchanged pairs for each true one.
 - **Caveat.** The subsets overlap in patients, so this shows robustness, not independent replication.
@@ -136,13 +140,14 @@ Source: `noncall_informative.py` → `benchmarks/dev/noncall/summary.txt`. These
 ## 6. Association section (ED 4, ST 2)
 
 Source: `docs/tables/paper1/ST2_association_heldout.txt`. Held-out splits 50-59; the decision rule was written
-beforehand. PALM unmixing is compared with the standard workflow (InstaPrism + correlation).
+beforehand. PALM unmixing is compared with the standard workflow (InstaPrism + correlation). Intervals are
+90% two-stage bootstrap CIs (splits, then pairs), as pre-registered.
 
 | Row | False calls, PALM minus standard | AUROC | Result |
 |---|---|---|---|
 | Pooled, 3 primary rows | −0.540 [−0.591, −0.489] | +0.039 [+0.001, +0.077] | H1 and H2 pass |
 
-- PALM's own false-call rate is 0.12–0.20, which is above 0.10. Say "reduces", not "controls".
+- PALM's own false-call rate is 0.12–0.19 on the 3 primary rows (0.12–0.20 on all 5), which is above 0.10. Say "reduces", not "controls".
 - Power is lower than the standard workflow's: −0.266 [−0.322, −0.212].
 - On COMBAT single-cell pseudo-bulk, a further row, H2 fails (AUROC −0.166).
 
@@ -182,7 +187,7 @@ dataset-splits.
 
 - Matched-rate power at 0.022: Kang 0.675 → 0.650, McFarland idasanutlin 0.75 → 0.85, McFarland trametinib
   0.90 → 0.96.
-- The stored joint fits had R-hat up to 1e10 in nuisance parameters; fraction R-hat was ~1.00.
+- The stored joint fits had R-hat of 1e8 to 6e10 in nuisance parameters; fraction R-hat was ~1.00.
 
 ## 9. Run time (ST 4)
 
@@ -203,19 +208,20 @@ PALM v5f takes about 2.5 s per sample. Per held-out run (median): InstaPrism 59 
 Sources: `run_ptb.py`, `ptb_spike.py`.
 - **Design.** In-house pulmonary TB whole blood: multidrug-resistant (MDR) vs drug-sensitive (DS) TB, 148 vs 148
   (run 1), batch as a covariate, 5 innate Reactome programs, 8 cell types (COMBAT PBMC reference + neutrophils).
-- **Result: no calls at level 0.90.** No program differs between MDR and DS in bulk either (BH). PALM's interferon
-  point estimates are negative in all 8 types (−0.03 to −0.14), matching the nominal bulk decrease (−5%, p 0.08).
+- **Result: no calls at level 0.90.** No program differs between MDR and DS in bulk either (BH). PALM's type I
+  interferon (IFN-I) point estimates are negative in all 8 types (−0.03 to −0.14), matching the nominal bulk decrease (−5%, p 0.08).
 - **What the design can resolve (spike-in).**
   - A +0.3 IFN-γ shift planted in the MDR samples is recovered and called in neutrophils (+0.32 [+0.20, +0.45])
     and CD14 monocytes (+0.36 [+0.23, +0.49]).
   - The same shift in B, T, NK, DC or CD16 monocytes is not resolvable.
   - There are no wrong-sign calls and no calls on 52 near-zero planted pairs. In one spike-in, a strong neutrophil
-    shift leaked into 3 minor-type calls.
+    shift leaked into 3 calls in other types (CD8 T, CD14 monocytes, DC).
 - **Reading.** The null is informative for neutrophils and CD14 monocytes: no innate-program difference of +0.3
   between MDR and DS.
-- **Lowering the level adds little power.**
-  - At 0.80 there are still 0 calls on PTB, and held-out power gains only +0.02.
-  - False calls rise to 0.035 at 0.80 and 0.059 at 0.67, and at 0.80 the worst known-answer dataset breaks the
+- **Lowering the level adds little power** (reruns of frozen v5 with joint fractions, 2026-11-25; v5f was not
+  rerun at lower levels).
+  - At 0.80 there are still 0 calls on PTB, and held-out power gains only +0.02 (+0.055 at 0.67).
+  - False calls rise from 0.022 to 0.035 at 0.80 and 0.059 at 0.67, and at 0.80 the worst known-answer dataset breaks the
     safety rule (false calls ≤ 0.10).
   - The level stays at 0.90.
 

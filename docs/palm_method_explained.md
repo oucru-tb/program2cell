@@ -143,8 +143,8 @@ truth); a platform offset restores much of it (r 0.25–0.43).
 ### Stage A: the cell mix (the PALM model)
 
 PALM is a Bayesian model of the whole smoothie (sections 2–3). It is fitted in two steps: each sample is
-summarised around its best fit, then NUTS samples the population-level parameters. It returns 50 plausible
-cell mixes per patient (posterior draws), so the uncertainty about the mix is carried forward. PALM-lite is a
+summarised around its best fit, then NUTS samples the population-level parameters. Its posterior draws
+of the cell mix (50 per patient by default in `program_deconvolution`), so the uncertainty about the mix is carried forward. PALM-lite is a
 fast approximation (multinomial EM on the same mixture of reference profiles) that returns one mix per patient.
 
 **The reported results use PALM-lite.** The joint fits stored for Kang, Zhang and McFarland (run without
@@ -152,7 +152,7 @@ convergence checks) had not converged in their nuisance parameters (R-hat far ab
 themselves were stable, R-hat ~1.00), and a converged fit with the paper's settings takes hours. On the
 held-out splits, v5 with PALM-lite instead of the joint fit gave the same false calls (−0.002), more power
 (+0.04 [−0.01, +0.09]), better ranking (AUROC +0.04) and slightly lower coverage (−0.02; lowest dataset 0.871,
-still above 0.80). PALM-lite needs about 2.5 s per sample for the whole pipeline (43 min for 1,000 samples;
+still above the 0.85 target). PALM-lite needs about 2.5 s per sample for the whole pipeline (43 min for 1,000 samples;
 `runtime_convergence_2026-12-01.md`). Fraction errors from PALM-lite do not make the effect ranges dishonest:
 stages C and D measure the error that wrong fractions cause, with PALM-lite's own fractions.
 
@@ -306,7 +306,8 @@ spillover machinery more than the programs. For blood, Kang's recall is the real
 **Held-out v5 (splits 30–39, 13 datasets, run once; heldout_v5_results.md):**
 - Reported form (v5f, PALM-lite fractions): the ranges covered the truth on every dataset (0.871–1.000; mean
   0.960), false calls on unchanged pairs averaged 2.1%, and responder AUROC was 0.815. (Frozen joint-fit rows:
-  0.897–1.000, mean 0.967, false calls 2.2%; supplementary table 5.)
+  0.897–1.000, mean 0.967, false calls 2.2% as a mean of dataset means (`heldout_v5_results.md` reports 0.023
+  with its own averaging); the four datasets whose engine changed are compared in supplementary table 5.)
 - v5 vs v2 (the pre-registered held-out comparison, on the frozen joint-fraction rows): power +0.047
   [+0.010, +0.097] at equal safety (coverage −0.009, false calls +0.003). The gain is in
   blood (PBMC power +0.084); cell lines are unchanged.
@@ -362,12 +363,13 @@ false calls per true one. TOAST and TCA could not run on raw bulk at all (`compa
 
 *The finding.* The other workflows report an interferon (JAK-STAT) increase in nearly every circulating immune
 cell type (B, both monocyte types, CD4 and CD8 T, NK, DC; in 70–100% of patient subsets for the standard
-workflow). The same patients' single-cell data show no JAK-STAT change in any of them (about 0.02). The bulk
+workflow). The same patients' single-cell data show no JAK-STAT change in any of them (−0.03 to +0.03). The bulk
 interferon signal is real, but it cannot be placed in these cell types. PALM's estimate picks it up too (+0.11 to
 +0.15) and its ranges do not call it, except CD4 T in half the subsets. What the single-cell data do show is
 monocyte reprogramming: CD14 monocyte NF-κB down (−0.27) and TNFα up (+0.28); PALM calls both in half the
 subsets on platform-corrected bulk. The standard workflow finds the TNFα increase too (every subset), but not the
-NF-κB decrease (10%). Subsets share patients, so this is robustness, not independent
+NF-κB decrease (10%). Dendritic cells also change (0.13–0.27); PALM calls none of these, while InstaPrism + t-test
+finds most of them (80–100% of subsets), alongside its 29 calls per subset on unchanged pairs. Subsets share patients, so this is robustness, not independent
 replication (`combat_story.py`).
 
 **Real whole blood with a sorted-cell answer (Berry 2010 TB, microarray):** the single-cell reference does not
@@ -375,12 +377,13 @@ transfer to Illumina arrays; every method's fractions were far off (DC 11–32%,
 and every range covered the sorted-cell truth; the other tools made calls, 1–4 of them on unchanged pairs. This
 dataset shows the method fails safe, not that it attributes correctly on arrays.
 
-**Reproducibility.** A fresh install with the pinned versions (`requirements-lock.txt`, Python 3.12) reproduces
-the held-out results to 1e-10 with identical calls; other library versions give the same conclusions but not
-identical ranges.
+**Reproducibility.** A fresh install with the pinned versions (`requirements-lock.txt`, Python 3.12) reproduced a
+held-out run (Kang split 30, frozen v5) to 1.2e-10 with identical calls, and the release repository reproduces the
+reported v5f run on the same split to 5e-11 (`benchmarks/dev/release_repro_check.txt`). Other library versions give
+the same conclusions but not identical ranges.
 
-**In short:** honest on unseen data and on real bulk; far fewer false calls than current practice and, at the same
-false-call rate, as much power or more; its non-calls usually rule out a large change; power is good in cell
+**In short:** honest on unseen data and on real bulk; far fewer false calls than current practice and, at a matched low
+false-call rate (0.022), the most power (at higher rates CIBERSORT + score catches up and passes it); its non-calls usually rule out a large change; power is good in cell
 lines and major blood types, limited for minor blood types and on real bulk.
 
 ---

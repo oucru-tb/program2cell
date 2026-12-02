@@ -19,6 +19,8 @@ s = s.replace("`runtime_convergence_2026-12-01.md`", "`results.md` sections 8-9"
 s = s.replace("(`comparison_reanalysis_2026-11-26.md`)", "(`results.md` sections 1-3)")
 s = s.replace("run once; heldout_v5_results.md):", "run once; `results.md` section 1):")
 s = s.replace("`benchmarks/dev/bayesprism_ed5.txt`", "`results.md` section 4")
+s = s.replace("(`heldout_v5_results.md` reports 0.023\n  with its own averaging)", "(0.023 with another averaging)")
+s = s.replace("`benchmarks/dev/release_repro_check.txt`", "`results.md`, reproducibility")
 left = re.findall(r"`?[A-Za-z0-9_]+_20\d\d-\d\d-\d\d\.md`?|method_spec\.md|model_dag\.md|heldout_v5_results\.md|"
                   r"association_results\.md|methods_cut_model\.md", s)
 assert not left, left
@@ -29,6 +31,7 @@ r = r.replace("# Paper 1 final results (program2cell / PALM v5)", "# Results beh
 r = r.replace("`docs/ptb_sensitivity_2026-11-25.md`, ", "")
 r = r.replace("Every number in the manuscript should come from this file.", "Every number in the paper comes from this file.")
 assert "FRACTION_TABLE" not in r
+r = r.replace("(`benchmarks/dev/release_repro_check.txt`)", "(checked against the development repository's rows)")
 r = r.replace("`causal_loop/<ds>__s3?__v5f.json`", "`causal_loop/<ds>__s3?__v5.json` (PALM-lite fractions)")
 r = r.replace("Source: `benchmarks/dev/bayesprism_ed5.txt`.", "Sources: `dev_bench.py --competitors bayesprism`, `practice_vs_palm.py`, `matched_fpr.py`, `combat_practice.py`.")
 r = r.replace("`docs/tables/paper1/ST5_joint_vs_v5f.txt`", "`docs/tables/paper1/ST5_joint_vs_v5f.txt` (needs the frozen joint rows from the development repository)")

@@ -29,7 +29,7 @@ Scripts: `scripts/experiments/ptb_sensitivity.py` (bulk / width / rescale / summ
    not leave a large innate signature in blood.
 
 Limits to state alongside: minor types (B, T, NK, DC, CD16 Mono) are not resolvable in this study at any level
-(section 8b), and a strong neutrophil shift leaked into 3 minor-type IFNg calls in one spike-in.
+(section 8b), and a strong neutrophil shift leaked into 3 IFNg calls in other types (CD8 T, CD14 Mono, DC) in one spike-in.
 
 ## 1. The current standard is already lenient
 

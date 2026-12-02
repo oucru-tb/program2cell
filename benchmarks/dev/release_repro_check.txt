@@ -1,0 +1,7 @@
+Release reproducibility check, 2026-12-02 10:14
+release package: C:\Users/duy.pham/Documents/dev/program2cell-release\src\program2cell\__init__.py (1.0.0)
+release reproduce/causal_loop.py, Kang split 30, estimator v5 (PALM-lite) vs dev kang__s30__v5f.json
+  max |diff| effects 4.00e-11
+  max |diff| lo      4.71e-11
+  max |diff| hi      3.29e-11
+  calls identical: True
