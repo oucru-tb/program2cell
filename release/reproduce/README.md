@@ -46,6 +46,7 @@ switch to PALM-lite on those four datasets is a declared post-hoc change of the 
 | `combat_practice.py 30-39`; `combat_practice.py summary 30-39` | Fig. 2d, COMBAT real bulk: cell-type-specific DE tools and the standard workflow (InstaPrism / BayesPrism + t-test) | ~10-60 min per split |
 | `combat_story.py` | Fig. 2d, COMBAT finding: per cell type x program recurrence across splits (interferon called in every type by other workflows; CD14 monocyte NF-κB / TNFα) | seconds |
 | `noncall_informative.py` | informative non-calls (share of non-calls ruling out a change >= 0.1 / 0.2) | seconds |
+| `call_outcomes.py` | what PALM's calls are against the truth (call shares, wrong-sign calls, share of true changes called) | seconds |
 | `single_group.py run DATASET 50-59`; `association_compare.py` | Association section (PALM unmixing along a sample variable vs InstaPrism + correlation and InstaPrism + GSVA + Spearman), decision rule of `docs/association_section_plan.md` | ~2 h (McFarland) to ~6 h (COMBAT) per 10 splits |
 | `run_ptb.py` (`CMP=cmp2 COV=batch OFFSET=anchored REF=combat PROG=immune_reactome_innate5`); `ptb_spike.py` (`SCALE=...` or `SINGLE=type:program:size`) | PTB application and its spike-in power check (Extended Data); `LEVEL=0.80` / `0.67` for the post-hoc level sensitivity | ~10 min per run |
 | `runtime_scaling.py run`; `runtime_scaling.py summary` | run time and scaling (N = 50-1000 samples; software summary) | hours (N = 1000) |

@@ -1,0 +1,5 @@
+PALM (v5f) calls vs truth, held-out splits 30-39, 13 datasets, 130 dataset-splits
+
+Call shares (dataset means, then mean): up 0.044, down 0.051, any 0.095
+
+Pooled counts: pairs 6370, calls 579, right-sign calls on |beta|>=0.1 356 (61.5% of calls), wrong-sign calls (|beta|>=0.05) 0, true changes |beta|>=0.1 738, of which called 356 (48.2%)

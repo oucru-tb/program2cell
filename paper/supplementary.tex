@@ -20,6 +20,7 @@
 \newcommand{\edfig}[1]{Extended Data Fig.~#1}
 \newcommand{\suptab}[1]{Supplementary Table~#1}
 \newcommand{\supnote}[1]{Supplementary Note~#1}
+\newcommand{\supfig}[1]{Supplementary Fig.~#1}
 \newcommand{\note}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
 \renewcommand{\arraystretch}{1.1}
 
@@ -117,7 +118,7 @@ narrower intervals where the study's effects are small.
 
 \paragraph{Calls and readouts.} A pair is called when its 90\% interval excludes 0. Readouts: effect, interval and
 call per type and program; calibrated activity per sample; a Shapley split of each bulk program change into
-composition and intrinsic parts per type; a robustness value per call; and the design limit (\supnote{12}).
+composition and intrinsic parts per type; a robustness value per call; and the design limit (\supnote{13}).
 Optional: Benjamini--Hochberg calls over the study's pairs (\texttt{calls="bh"}), not part of the freeze.
 
 \paragraph{A cut model.} The cell mix flows into the effect step, but the effect step does not feed back into the
@@ -276,7 +277,7 @@ fractions the false-call rate was 0.015 and 0.026 (13 datasets), with BayesPrism
 
 \paragraph{Matched-rate power (post hoc).} Practice pipelines run on all 13 datasets reach power 0.84--0.96 (BayesPrism,
 five datasets, 1.00) at their own threshold by calling
-most pairs (\edfig{3}a). To compare power at equal safety, each pipeline's per-pair statistic ($-\log_{10}p$ for
+most pairs (\supfig{1}a). To compare power at equal safety, each pipeline's per-pair statistic ($-\log_{10}p$ for
 practice; $|\hat\beta|$ over the interval half-width on the side of zero for PALM) was thresholded per dataset at the
 value that gives the target false-call rate on that dataset's pooled unchanged pairs. This oracle uses the truth and is
 not available in practice; it favours the other pipelines, whose own thresholds are far from the target. At 0.022,
@@ -289,7 +290,7 @@ TOAST 0.517, NNLS 0.514, ENIGMA 0.459, bulk score 0.443, TCA 0.353 (PALM ahead b
 TCA $+0.078$ [$+0.003$, $+0.157$]; bMIND $-0.175$; ENIGMA $-0.276$. bMIND and ENIGMA gain power by calling many pairs
 (false calls 0.26 and 0.51) and rank responders poorly (AUROC 0.48 and 0.40, versus 0.815 for PALM).
 
-\paragraph{BayesPrism versus InstaPrism.} Same inputs, 50 held-out splits on five datasets (\edfig{5}): effect
+\paragraph{BayesPrism versus InstaPrism.} Same inputs, 50 held-out splits on five datasets (\supfig{2}): effect
 correlation with the truth 0.853 versus 0.852; matched-rate power 0.650 versus 0.656 ($-0.006$ [$-0.025$, $+0.013$]);
 t-test false calls 0.646 versus 0.636; COMBAT calls per split 34.9 versus 38.0; median run time 1,279\,s versus 59\,s
 per run. They are interchangeable for program effects.
@@ -342,7 +343,7 @@ interferon estimates were negative in all eight types ($-0.03$ to $-0.14$), in l
 ($-5\%$, $p=0.08$).
 
 \paragraph{What the design can resolve.} Planting a $+0.3$ IFN-$\gamma$ shift into the MDR samples of one cell type at a
-time (\edfig{2}): recovered and called in neutrophils ($+0.32$ [$+0.20$, $+0.45$]) and CD14 monocytes ($+0.36$ [$+0.23$,
+time (\supfig{3}): recovered and called in neutrophils ($+0.32$ [$+0.20$, $+0.45$]) and CD14 monocytes ($+0.36$ [$+0.23$,
 $+0.49$]); not resolvable in B, T, NK, DC or CD16 monocytes, whose estimates barely moved. In matrix spike-ins there
 were no wrong-sign calls and no calls on 52 near-zero planted pairs; in one single-pair spike-in a strong neutrophil
 shift leaked into three calls in other types (CD8 T, CD14 monocytes, DC). The null is therefore informative for
@@ -401,18 +402,75 @@ and TCA failed on raw bulk in every split and on 4 of 10 offset splits, bMIND on
 InstaPrism and BayesPrism ran on every split. Failed runs are excluded pairwise from paired comparisons.
 
 % =====================================================================================
-\note{Supplementary Note 11. Informative non-calls}
+\note{Supplementary Note 11. What calls and non-calls mean}
 
-A pair without a call is ``no change of size $\ge m$'' when its whole interval lies within $(-m,m)$ and
+\paragraph{Calls.} On held-out splits 30--39 (13 datasets, 130 dataset-splits, 6,370 type $\times$ program pairs),
+PALM called 9.5\% of pairs (4.4\% up, 5.1\% down; dataset means). None of its 579 calls had the wrong sign (sign
+opposite to a true change of $|\beta|\ge0.05$). 356 calls (61.5\%) were right-sign calls on a true change of
+$|\beta|\ge0.1$; the other 223 were on pairs with $|\beta|<0.1$, mostly small real changes (the false-call rate on
+unchanged pairs, $|\beta|<0.05$, is 0.021). PALM called 48.2\% of the true changes of $|\beta|\ge0.1$ (356 of 738;
+post hoc).
+
+\paragraph{Non-calls.} A pair without a call is ``no change of size $\ge m$'' when its whole interval lies within $(-m,m)$ and
 ``undetermined'' otherwise (post hoc; dataset means over 13 datasets). Of all pairs, 90.5\% were non-calls. At $m=0.2$,
 75.4\% of non-calls ruled out a change of 0.2 or more, and 0.2\% of those had such a true change; of the true changes
 PALM missed ($|\beta|\ge0.1$), 57.8\% came back undetermined. At $m=0.1$: 37.0\%, 1.7\% and 82.2\%. Kang is the
-exception, with 15\% of non-calls ruling out 0.2 (\edfig{6}). A non-call from PALM is therefore usually an
+exception, with 15\% of non-calls ruling out 0.2 (\edfig{2}). A non-call from PALM is therefore usually an
 informative statement about effect size, and a missed change is usually flagged as undetermined rather than reported
 as absent.
 
 % =====================================================================================
-\note{Supplementary Note 12. Limits and guidance for use}
+\note{Supplementary Note 12. Where PALM is weaker, and why}
+
+The main text reports PALM's strongest results. This note collects the analyses in which PALM is equal to or worse
+than other pipelines, with the reason for each.
+
+\paragraph{Power at permissive false-call rates.} At PALM's own false-call rate (0.022) its power ties CIBERSORT +
+score and exceeds the other pipelines. At an oracle-matched rate of 0.05 CIBERSORT + score is ahead by point estimate
+(0.764 versus 0.712, $-0.054$ [$-0.126$, $+0.024$]) and at 0.10 it is ahead (0.793 versus 0.716, $-0.079$ [$-0.143$,
+$-0.015$]; \supfig{1}). \emph{Why.} PALM's intervals include the leakage error measured in simulated cohorts, which
+is what keeps false calls low; they do not narrow when a user accepts more false calls. The oracle thresholds that
+the other pipelines receive are not available in practice; at their own thresholds those pipelines make 42--58\%
+false calls. An opt-in Benjamini--Hochberg mode exists for users who accept more false calls; it is not part of
+the reported method.
+
+\paragraph{Sensitivity.} PALM called 48\% of true changes of 0.1 or more (\supnote{11}). \emph{Why.} A change in one
+type is attenuated and shared out to the others in bulk (a type keeps about 40\% of its own shift after reallocation,
+\supnote{1}); undoing this widens the intervals, most for minor types. A missed change is usually reported as
+undetermined (57.8\% at margin 0.2), not as absent, and the design limit tells the user which types cannot be
+resolved.
+
+\paragraph{COMBAT: fewer true changes found.} The standard workflow found 3.3--4.4 true changes per subset against
+PALM's 1.0, including dendritic-cell changes that PALM did not call (\supnote{4}). \emph{Why.} Dendritic cells are a
+minor type in whole blood, so their shifts are strongly attenuated in bulk, and the whole-blood bulk contains
+neutrophil reads that the PBMC reference does not model. The standard workflow's right calls come with 28--29 calls
+per subset on unchanged pairs, so a user could not tell which of its calls were right.
+
+\paragraph{Coverage below nominal on two datasets.} Coverage met the pre-registered target of 0.85 on every dataset
+but was below the nominal 0.90 on McFarland trametinib (0.871) and Tahoe gemcitabine (0.897). \emph{Why.} We did not
+find a single cause. On McFarland trametinib, coverage fell from 0.938 to 0.871 when the fraction engine changed
+(\suptab{5}), so part of the shortfall comes from PALM-lite fractions; both datasets are cancer cell-line pools, where
+PALM's false-call rate is also higher than in blood (0.035 versus 0.008, \suptab{1}).
+
+\paragraph{Cell fractions.} PALM-lite's fraction error was lowest on 3 of 13 datasets, InstaPrism's on 7
+(\supnote{9}, \suptab{3}). \emph{Why it matters little.} The calibration measures the error that PALM-lite's own
+fractions cause, and PALM's later steps keep false calls at 0.015--0.026 on any pipeline's fractions (\suptab{1}).
+
+\paragraph{Association: reduced, not controlled.} PALM's own false-association rate was 0.12--0.19 on the primary
+rows, above 0.10, and its pooled power was lower than InstaPrism + correlation ($-0.266$; \supnote{6}). The claim is
+therefore a reduction of false associations, not control at a nominal rate.
+
+\paragraph{Tuberculosis: an informative null, not a finding.} PALM found no difference between MDR and DS
+tuberculosis (148 versus 148), and planted shifts were resolvable only in neutrophils and CD14 monocytes
+(\supnote{7}, \supfig{3}).
+
+\paragraph{The full Bayesian model and the post-hoc engine change.} Three of four stored joint fits had not
+converged; the reported results use PALM-lite fractions throughout, a change made after the held-out evaluation
+(\supnote{3}, \suptab{5}). Against the frozen rows, coverage was 0.022 lower, false calls unchanged and power 0.042
+higher (confidence interval includes 0).
+
+% =====================================================================================
+\note{Supplementary Note 13. Limits and guidance for use}
 
 \begin{itemize}
 \item \textbf{Missing cell types.} A type absent from the reference is absorbed by those present and can produce
@@ -468,6 +526,28 @@ form (PALM-lite fractions)} on the four datasets whose fraction engine changed, 
 \smallskip
 \begin{minipage}{0.9\textwidth}\small\input{tables/st5_note.tex}\end{minipage}
 \end{table}
+
+\clearpage
+\note{Supplementary Figures}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{ed3_power.pdf}
+\caption*{\textbf{Supplementary Fig.~1. Power at other false-call rates.} \textbf{a}, At each pipeline's own
+threshold (practice pipelines reach high power by calling most pairs, main Fig.~2a). \textbf{b},\textbf{c}, At
+matched false-call rates 0.05 and 0.10 with oracle thresholds; at 0.10 CIBERSORT + score is ahead of PALM ($-0.079$
+[$-0.143$, $-0.015$]; \supnote{12}).}\end{figure}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{ed5_bayesprism.pdf}
+\caption*{\textbf{Supplementary Fig.~2. BayesPrism and InstaPrism.} \textbf{a}, Correlation of per-type effects with
+the truth per held-out split (50 splits, five datasets). \textbf{b}, Power at the matched false-call rate 0.022 per
+dataset. The two are interchangeable for program effects; BayesPrism took about 22 times longer (\supnote{5}).}
+\end{figure}
+
+\begin{figure}[h]\centering\includegraphics[width=0.6\textwidth]{ed2_ptb_spike_in.pdf}
+\caption*{\textbf{Supplementary Fig.~3. What a whole-blood design can resolve.} Pulmonary tuberculosis,
+multidrug-resistant versus drug-sensitive (148 versus 148): a +0.3 IFN-$\gamma$ shift planted in one cell type at a
+time in the resistant samples, estimate and 90\% interval. The shift is recovered and called in neutrophils and CD14
+monocytes and is not resolvable in minor types. Without planting, no program differed between the groups
+(\supnote{7}).}\end{figure}
 
 \clearpage
 {\small

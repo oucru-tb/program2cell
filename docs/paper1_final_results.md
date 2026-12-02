@@ -18,7 +18,7 @@ PALM-lite fractions on every dataset. Held-out benchmark splits 30-39 (scored on
 - An earlier fresh-install check reproduced one frozen held-out run (Kang split 30) to 1.2e-10 with identical calls
   (`comparison_reanalysis_2026-11-26.md` section C).
 
-## 1. Held-out benchmark, 13 datasets (Fig. 2a-c, ST 1)
+## 1. Held-out benchmark, 13 datasets (Fig. 2a-c, ED 1, ST 1-2)
 
 Sources: `causal_loop/<ds>__s3?__v5f.json`, `practice/` rows at BH q < 0.1, `paper1_tables.py` →
 `docs/tables/paper1/ST1_heldout_per_dataset.csv`.
@@ -47,7 +47,7 @@ differences are in `docs/tables/paper1/ST1b_pipelines_summary.txt`:
 | InstaPrism + score + t-test | 0.538 | 0.955 |
 | Bulk score + t-test | 0.582 | 0.955 |
 
-## 2. Power at a matched false-call rate (Fig. 2b, ED 3)
+## 2. Power at a matched false-call rate (Fig. 2b, Supp. Fig. 1)
 
 Source: `matched_fpr.py` → `benchmarks/dev/matched_fpr/summary.txt`. Each pipeline gets an oracle threshold per
 dataset that sets its false-call rate to the target. Differences are PALM minus the pipeline, paired over dataset
@@ -110,7 +110,7 @@ On raw bulk: PALM 0.8 calls (0.1 on unchanged pairs); InstaPrism + t-test 30.2 (
   on unchanged pairs for each true one.
 - **Caveat.** The subsets overlap in patients, so this shows robustness, not independent replication.
 
-## 4. BayesPrism vs InstaPrism (ED 5)
+## 4. BayesPrism vs InstaPrism (Supp. Fig. 2)
 
 Source: `benchmarks/dev/bayesprism_ed5.txt`. 50 held-out splits on Kang, McFarland ×2, Tahoe trametinib and Zhang;
 same inputs for both.
@@ -127,7 +127,7 @@ same inputs for both.
 On the same 40 splits, PALM's matched-rate power is 0.857. On both trametinib datasets, BayesPrism and InstaPrism
 reach 1.0 and PALM 0.96–0.97.
 
-## 5. Informative non-calls (ED 6; post-hoc)
+## 5. Informative non-calls (ED 2; post-hoc)
 
 Source: `noncall_informative.py` → `benchmarks/dev/noncall/summary.txt`. These are dataset means over 13 datasets.
 - 90.5% of pairs are non-calls.
@@ -138,7 +138,7 @@ Source: `noncall_informative.py` → `benchmarks/dev/noncall/summary.txt`. These
   "undetermined".
 - Kang is the exception: only 15% of its non-calls rule out a change of 0.2 or more.
 
-## 6. Association section (ED 4, ST 2)
+## 6. Association section (ED 3, Supp. Note 6)
 
 Source: `docs/tables/paper1/ST2_association_heldout.txt`. Held-out splits 50-59; the decision rule was written
 beforehand. PALM unmixing is compared with the standard workflow (InstaPrism + correlation). Intervals are
@@ -206,7 +206,7 @@ cohorts resampled from Kang.
 
 PALM v5f takes about 2.5 s per sample. Per held-out run (median): InstaPrism 59 s, CIBERSORT 13 s, BayesPrism 1279 s.
 
-## 10. PTB application (ED 2)
+## 10. PTB application (Supp. Fig. 3)
 
 Sources: `docs/ptb_sensitivity_2026-11-25.md`, `run_ptb.py`, `ptb_spike.py`.
 - **Design.** In-house pulmonary TB whole blood: multidrug-resistant (MDR) vs drug-sensitive (DS) TB, 148 vs 148
@@ -236,3 +236,13 @@ On COMBAT:
 - TOAST and TCA fail on raw bulk in every split and on 4 of 10 platform-corrected splits.
 - bMIND fails on 5 raw splits and ENIGMA on 2.
 - PALM, InstaPrism and BayesPrism ran on every split.
+
+## 12. What PALM's calls are (post-hoc, 2026-12-02)
+
+Source: `call_outcomes.py` → `benchmarks/dev/call_outcomes/summary.txt`. Held-out splits 30-39, 13 datasets, 130
+dataset-splits, 6,370 type × program pairs.
+- 9.5% of pairs are called (4.4% up, 5.1% down; dataset means).
+- 579 calls in total. **0 calls have the wrong sign** (sign opposite to a true change of |β| ≥ 0.05).
+- 356 calls (61.5%) are right-sign calls on a true change of |β| ≥ 0.1. The other 223 sit on pairs with |β| < 0.1,
+  mostly small real changes (the false-call rate on unchanged pairs, |β| < 0.05, is section 1's 0.021).
+- 48.2% of true changes of |β| ≥ 0.1 are called (356 of 738).

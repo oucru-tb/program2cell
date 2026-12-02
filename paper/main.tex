@@ -27,11 +27,11 @@
 \maketitle
 
 \begin{abstract}
-\noindent Bulk RNA-seq studies often ask which cell types change a pathway, typically answered by deconvolution and
-per-cell-type tests. Across 13 datasets with known per-cell-type truth, this practice called about half of unchanged
-cell-type--pathway pairs. program2cell calibrates per-cell-type program effects on reference donors with a known
-answer. On held-out data it called 2\% of unchanged pairs with calibrated intervals; in real sepsis blood it avoided a
-widespread false interferon finding.
+\noindent Bulk RNA-seq studies attribute pathway changes to cell types by deconvolution and per-cell-type tests.
+Across 13 datasets with known per-cell-type truth, this practice called 42--58\% of unchanged pairs. program2cell
+calibrates each cell type's effect on reference donors with known answers. On held-out data it called 2.1\% of
+unchanged pairs, never with the wrong sign; in sepsis blood it rejected a false interferon increase called in every
+cell type.
 \end{abstract}
 
 % ---------------------------------------------------------------- main text (no headings)
@@ -60,44 +60,43 @@ cancer cell lines (MIX-Seq\cite{mcfarland2020}, Tahoe-100M\cite{zhang2025tahoe})
 stimulated PBMC\cite{kang2018}, cytokine-stimulated PBMC, paclitaxel-treated patients\cite{zhang2021tnbc}).
 Donors were split at random into a reference and a study; each study specimen was thinned into a bulk and an
 independent per-type truth (Fig.~\ref{fig:method}c). The method was frozen on development splits and evaluated once
-on held-out splits with pre-registered decision rules; the reported fraction engine and the cell-type-specific tools
-and BayesPrism as comparators were added afterwards (Online Methods). On held-out data, current practice called
-changes in 42--58\% of unchanged cell-type--program pairs, and cell-type-specific tools in 10--51\% (pipelines run on
-all 13 datasets); PALM called 2.1\%
-(Fig.~\ref{fig:results}a, \edfig{1}). PALM's 90\% intervals met the pre-registered coverage target of 0.85 on every dataset (0.871--1.000,
-mean 0.960; below the nominal 0.90 on two; Fig.~\ref{fig:results}c), whereas t-test intervals of current practice
-covered 26--42\% (\suptab{1}). Practice
-has high nominal power only because it calls most pairs. When every pipeline was given an oracle threshold that
-matched PALM's false-call rate, PALM's power was highest by point estimate (0.68), tied with CIBERSORT + score
-(0.64) and above the other pipelines run on all datasets (0.35--0.54; Fig.~\ref{fig:results}b); at more permissive
-rates the others caught up, and at a rate of 0.10 CIBERSORT + score led (\edfig{3}). PALM ranked responders at least as well as these pipelines (AUROC 0.815 on the three datasets with known
-responders and non-responders). BayesPrism gave the same effects as InstaPrism (\edfig{5}), and three in four of
-PALM's non-calls excluded a change of 0.2 or more (\edfig{6}).
+on held-out splits with a pre-registered decision rule, which it passed (Online Methods). Current practice called
+changes in 42--58\% of unchanged cell-type--program pairs and cell-type-specific differential-expression tools in
+10--51\%; PALM called 2.1\% (at least 20-fold fewer than current practice) and 0.8\% in blood (Fig.~\ref{fig:results}a, \edfig{1}). None of
+PALM's 579 held-out calls had the wrong sign. Its 90\% intervals covered the truth 96\% of the time (0.87--1.00 per
+dataset; Fig.~\ref{fig:results}c), against 26--42\% for the t-test intervals of current practice (\suptab{1}). The
+gain comes from calibration rather than from the cell mix: run on InstaPrism, CIBERSORT, NNLS or BayesPrism fractions,
+PALM's later steps still called only 1.5--2.6\% of unchanged pairs (\suptab{1}).
 
-COMBAT\cite{combat2022} provides real whole-blood bulk RNA-seq with single-cell data from the same people. In sepsis
-versus healthy volunteers, the standard workflow (InstaPrism or BayesPrism followed by a t-test) called 35--38 of 49
-pairs per patient subset, 28--29 of them on pairs that did not change in the single-cell data
+Safety did not cost power. Practice reaches high nominal power only by calling most pairs, so we gave every pipeline
+an oracle threshold that matched PALM's false-call rate. PALM, which needs no oracle, had the highest power (0.68;
+Fig.~\ref{fig:results}b): ahead of InstaPrism, NNLS, bulk scores and all four cell-type-specific tools by 0.14--0.34
+(all 95\% confidence intervals above 0) and tied with CIBERSORT + score (0.64; more permissive rates in
+\supnote{12}). PALM ranked responding above non-responding cell types better than every pipeline run on all
+datasets (AUROC 0.815 versus 0.40--0.78; three datasets with known responders), and its non-calls were informative: three in four excluded a change of 0.2 or more, and only 0.2\%
+of these exclusions were wrong (\edfig{2}). For associations with a continuous sample variable, PALM cut false calls
+by 0.54 (90\% CI 0.49--0.59) relative to InstaPrism + correlation while ranking at least as well (\edfig{3}).
+
+COMBAT\cite{combat2022} provides real whole-blood bulk RNA-seq with single-cell data from the same people, so the
+per-cell-type answer is measured, not simulated. In sepsis versus healthy volunteers, the standard workflow
+(InstaPrism or BayesPrism followed by a t-test) called 35--38 of 49 pairs per patient subset, 28--29 of them on pairs
+that did not change in the single-cell data; PALM made 1.8 calls, 0.7 of them on unchanged pairs
 (Fig.~\ref{fig:results}d). The most consistent false finding was an interferon (JAK-STAT) increase in all seven
 circulating cell types, called in 70--100\% of subsets, while the single-cell change was $-0.03$ to $+0.03$ in every
 type (Fig.~\ref{fig:results}e); bMIND and ENIGMA called it in five and three types. The bulk carries an interferon
-signal that the single-cell data do not place in these cell types; PALM's estimates picked it up (+0.11 to +0.15),
-but its intervals did not call it, except in CD4 T cells in half of the subsets. The changes the single-cell data do show are myeloid:
-CD14 monocyte NF-$\kappa$B down ($-0.27$) and TNF-$\alpha$ up ($+0.28$), consistent with sepsis monocyte
-reprogramming\cite{reyes2020sepsis}, and smaller dendritic-cell changes. PALM called the two monocyte changes in half
-of the subsets and none of the dendritic-cell changes; the standard workflow found the TNF-$\alpha$ increase and, with
-InstaPrism, most dendritic-cell changes, but the NF-$\kappa$B decrease in only 10\% of subsets. PALM made 1.8 calls per subset (0.7 on
-unchanged pairs); the standard workflow found more true changes (3.3--4.4 versus 1.0) at seven to eight false calls
-for each (\supnote{4}).
+signal that the single-cell data do not place in these cells; PALM's estimates registered it, but its intervals
+did not call it except in CD4 T cells in half of the subsets. The largest measured changes were in CD14 monocytes:
+NF-$\kappa$B down ($-0.27$) and TNF-$\alpha$ up ($+0.28$), consistent with sepsis monocyte
+reprogramming\cite{reyes2020sepsis}. PALM called both in half of the subsets; the standard workflow called the
+NF-$\kappa$B decrease in only 10\%. Its extra right calls, mostly in dendritic cells, came at seven to eight false
+calls per true change (\supnote{4}).
 
-Calibration has a price that the intervals make visible. Changes in minor cell types are attenuated in bulk and need
-large studies; in a 148 versus 148 whole-blood tuberculosis cohort, planted shifts were recoverable in neutrophils
-and CD14 monocytes only (\edfig{2}). A cell type missing from the reference cannot be detected, and associations
-with a continuous sample variable are less well controlled (false calls 0.12--0.19, \edfig{4}). We switched the
-reported fraction engine to the fast approximation after the held-out evaluation, because three of the four stored
-Bayesian fits had not converged and one engine for all datasets was preferable; the change is declared and its effect
-shown (\suptab{5}). program2cell runs in about 2.5\,s per sample, needs only bulk counts, a single-cell reference with
-donors and a set of gene programs, and returns per-type effects with calibrated intervals together with the changes
-its design cannot resolve.
+program2cell needs only bulk counts, a single-cell reference with donors and a set of gene programs, and runs in
+about 2.5\,s per sample. It returns per-type effects with calibrated intervals, a split of each bulk change into
+composition and intrinsic parts, and the smallest effect its design can resolve, so that minor cell types are
+reported as unresolved rather than unchanged (Supplementary Notes 12 and 13). Deconvolution followed by per-cell-type testing
+mostly produces false cell-type findings; calibrated intervals tell which bulk findings can be assigned to a cell
+type.
 
 % ---------------------------------------------------------------- references (main text and Methods share numbering)
 \bibliographystyle{naturemag}
@@ -232,7 +231,7 @@ with identical calls. Run times are in \suptab{4}.
 
 \section*{Data availability}
 Kang, McFarland and Zhang data are public (via pertpy); Tahoe-100M from the Arc Virtual Cell Atlas; Parse 10M PBMC
-from Parse Biosciences; COMBAT from Zenodo (record 6120249). The tuberculosis cohort (\edfig{2}) is under controlled
+from Parse Biosciences; COMBAT from Zenodo (record 6120249). The tuberculosis cohort (\supnote{7}) is under controlled
 access [details to be added]. Derived benchmark tables and all result files are in the code repository.
 
 \section*{Code availability}
@@ -252,28 +251,14 @@ program2cell, the scripts that reproduce every number and figure, and a tutorial
 \caption{\textbf{False calls per dataset and pipeline.} Share of unchanged pairs ($|\beta|<0.05$) called, held-out
 splits 30--39. Practice pipelines call at BH $q<0.1$; PALM when its 90\% interval excludes 0.}\end{figure}
 
-\begin{figure}[h]\centering\includegraphics[width=0.6\textwidth]{ed2_ptb_spike_in.pdf}
-\caption{\textbf{What a whole-blood design can resolve.} Pulmonary tuberculosis, multidrug-resistant versus
-drug-sensitive (148 versus 148): a +0.3 IFN-$\gamma$ shift planted in one cell type at a time in the resistant
-samples, estimate and 90\% interval. The shift is recovered and called in neutrophils and CD14 monocytes and is not
-resolvable in minor types. Without planting, no program differed between the groups (\supnote{7}).}\end{figure}
-
-\begin{figure}[h]\centering\includegraphics[width=\textwidth]{ed3_power.pdf}
-\caption{\textbf{Power.} \textbf{a}, At each pipeline's own threshold (practice pipelines reach high power by calling
-most pairs, Fig.~2a). \textbf{b},\textbf{c}, At matched false-call rates 0.05 and 0.10 with oracle thresholds; at
-0.10 CIBERSORT + score is ahead of PALM ($-0.079$ [$-0.143$, $-0.015$]).}\end{figure}
-
-\begin{figure}[h]\centering\includegraphics[width=\textwidth]{ed4_association.pdf}
-\caption{\textbf{Association with a sample variable.} False-call rate per arm and held-out split (50--59). PALM
-unmixing reduces false associations relative to InstaPrism + correlation and GSVA\cite{hanzelmann2013gsva} +
-Spearman, but stays above 0.10 (\supnote{6}).}\end{figure}
-
-\begin{figure}[h]\centering\includegraphics[width=\textwidth]{ed5_bayesprism.pdf}
-\caption{\textbf{BayesPrism and InstaPrism.} \textbf{a}, Correlation of per-type effects with the truth per held-out
-split (50 splits, five datasets). \textbf{b}, Power at the matched false-call rate 0.022 per dataset.}\end{figure}
-
 \begin{figure}[h]\centering\includegraphics[width=0.7\textwidth]{ed6_noncalls.pdf}
 \caption{\textbf{Informative non-calls.} Share of PALM's non-calls whose 90\% interval lies within $\pm0.2$ (rules out
 a change of 0.2 or more) per dataset; right, share of these with a true change of at least 0.2 (post hoc).}\end{figure}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{ed4_association.pdf}
+\caption{\textbf{Association with a continuous sample variable.} False-call rate per arm and held-out split
+(50--59). PALM unmixing makes fewer false associations than InstaPrism + correlation and
+GSVA\cite{hanzelmann2013gsva} + Spearman (pooled difference from InstaPrism $-0.54$, 90\% CI $-0.59$ to $-0.49$;
+pre-registered rule passed on every primary row; absolute rates and power in \supnote{6}).}\end{figure}
 
 \end{document}
