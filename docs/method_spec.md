@@ -332,7 +332,8 @@ or an approximate posterior.
 
       π_nc ← π_nc · Σ_g (y_ng / (π_n B)_g) B_cg / n_n
 
-  Run to `max |Δπ| < 1e-10` or 500 iterations.
+  Run to `max |Δπ| < 1e-8` or 2000 iterations, with SQUAREM acceleration (`core/realloc.em_fractions` defaults;
+  corrected 2026-12-02, the earlier text said 1e-10 / 500).
 - **Uncertainty:** none from the EM itself. Fraction error enters through `calib fr` (section 4.1, step 5).
   Bootstrap draws were tested and add nothing (O4).
 - **Evidence, PBMC, 10 splits:** fraction RMSE 0.076 and activity ρ 0.830, in 5–15 s per split. That is

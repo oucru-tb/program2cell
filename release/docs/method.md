@@ -19,9 +19,8 @@ still checked against a known answer (stage D, section 4). It passed its pre-reg
 2026-11-17 and is the package default (`estimator="v5"`).
 
 **Reported form (2026-12-01).** All paper numbers use v5 with PALM-lite fractions (`engine="lite"`, the
-fast multinomial EM; no MCMC). The full Bayesian joint fit is kept as an option, but its stored fits had not
-converged in their nuisance parameters, and the lite form was as safe and slightly more powerful on held-out
-data (stage A). This changed the fraction engine on four datasets, not the estimator, and is declared as a
+fast multinomial EM; no MCMC). The full Bayesian joint fit is kept as an option, but three of its four stored fits
+had not converged, and the lite form was as safe and slightly more powerful on held-out data (stage A). This changed the fraction engine on four datasets, not the estimator, and is declared as a
 post-hoc change.
 
 ---
@@ -122,8 +121,8 @@ supported. A continuous measure instead of two groups goes through section 6.
 The first version of this method (October 2026) read everything off one Bayesian model. Benchmarks with a
 known answer showed that its per-cell effects were biased and its intervals too narrow when cell types
 spill into each other. Making that one model more cautious does not fix it: tempering its likelihood (the
-PALM-uni test U0, 2026-11-25) left its own 90% ranges covering the truth only 55–59% of the time at every
-setting. So the frozen method keeps the model for what it does well, the cell mix, and computes the per-cell
+head-to-head test on development splits, supplementary note 1 of the paper) left its own 90% ranges covering the
+truth only 50% of the time, against 97% for the calibrated steps. So the frozen method keeps the model for what it does well, the cell mix, and computes the per-cell
 changes with separate steps that are checked against a known answer. In statistics this is a **cut model**:
 the cell mix flows forward into the effect step, but the effect step does not feed back into the cell mix
 
@@ -145,9 +144,9 @@ summarised around its best fit, then NUTS samples the population-level parameter
 of the cell mix (50 per patient by default in `program_deconvolution`), so the uncertainty about the mix is carried forward. PALM-lite is a
 fast approximation (multinomial EM on the same mixture of reference profiles) that returns one mix per patient.
 
-**The reported results use PALM-lite.** The joint fits stored for Kang, Zhang and McFarland (run without
-convergence checks) had not converged in their nuisance parameters (R-hat far above 1.01; the fractions
-themselves were stable, R-hat ~1.00), and a converged fit with the paper's settings takes hours. On the
+**The reported results use PALM-lite.** Three of the four joint fits stored for Kang, Zhang and McFarland (run
+without convergence checks) had not converged (maximum R-hat 6e10 and 1e8 on McFarland, 2.08 on Zhang; Kang 1.01;
+the fractions themselves were stable, median R-hat 1.00), and a converged fit with the paper's settings takes hours. On the
 held-out splits, v5 with PALM-lite instead of the joint fit gave the same false calls (−0.002), more power
 (+0.04 [−0.01, +0.09]), better ranking (AUROC +0.04) and slightly lower coverage (−0.02; lowest dataset 0.871,
 still above the 0.85 target). PALM-lite needs about 2.5 s per sample for the whole pipeline (43 min for 1,000 samples;

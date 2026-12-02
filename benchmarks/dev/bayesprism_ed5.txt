@@ -1,5 +1,5 @@
 ED 5: BayesPrism vs InstaPrism, same inputs (cell states = types, pseudo-bulk reference rows), held-out splits 30-39,
-5 datasets (kang, mcf_ida, mcf_tram, tahoe_tram, zhang), 50 splits each. 2026-12-02.
+5 datasets (kang, mcf_ida, mcf_tram, tahoe_tram, zhang), 10 splits each (50 in total). 2026-12-02.
 
 Model rows (dataset means, then mean):        BayesPrism   InstaPrism
   effect Pearson vs truth                      0.853        0.852   (paired diff +0.001, range -0.016..+0.039)

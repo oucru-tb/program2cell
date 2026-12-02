@@ -7,7 +7,8 @@ PALM-lite fractions on every dataset. Held-out benchmark splits 30-39 (scored on
 **Method status.**
 - Freeze v5 passed its pre-registered held-out test on 2026-11-17.
 - On 2026-12-01 the fraction engine changed from joint NB fits to PALM-lite on four datasets (Kang, Zhang,
-  McFarland idasanutlin and trametinib). The stored joint fits had not converged in their nuisance parameters.
+  McFarland idasanutlin and trametinib). Three of the four stored joint fits had not converged (Kang had); one engine
+  is now used for all datasets.
 - This change is declared as post-hoc. It changes the fraction engine, not the estimator. The frozen rows are in
   ST 5 (section 8).
 
@@ -24,10 +25,10 @@ Sources: `causal_loop/<ds>__s3?__v5f.json`, `practice/` rows at BH q < 0.1, `pap
 
 | PALM v5f | Value |
 |---|---|
-| Coverage of the 90% interval | mean 0.960; per dataset 0.871 (McFarland trametinib) to 1.000 |
+| Coverage of the 90% interval | mean 0.960; per dataset 0.871 (McFarland trametinib) to 1.000; target ≥ 0.85 met on every dataset, below nominal 0.90 on 2 |
 | False calls on unchanged pairs | mean 0.021; worst dataset 0.088 (McFarland trametinib) |
 | Power on the known program, own threshold (7 datasets) | 0.650 |
-| Responder AUROC | 0.815 |
+| Responder AUROC | 0.815 (3 datasets with known responders and non-responders) |
 | Correlation with the truth | 0.778 |
 
 The other pipelines, called at their own threshold (BH q < 0.1). False calls are means over 13 datasets; power is
@@ -187,7 +188,9 @@ dataset-splits.
 
 - Matched-rate power at 0.022: Kang 0.675 → 0.650, McFarland idasanutlin 0.75 → 0.85, McFarland trametinib
   0.90 → 0.96.
-- The stored joint fits had R-hat of 1e8 to 6e10 in nuisance parameters; fraction R-hat was ~1.00.
+- Maximum R-hat of the stored joint fits over all parameters: McFarland idasanutlin 6e10, trametinib 1e8, Zhang 2.08
+  (486 divergences), Kang 1.01 (converged). Fraction split R-hat median 1.00 in all four. Kang moved to PALM-lite so
+  that one engine is used for all datasets.
 
 ## 9. Run time (ST 4)
 
@@ -216,8 +219,8 @@ Sources: `docs/ptb_sensitivity_2026-11-25.md`, `run_ptb.py`, `ptb_spike.py`.
   - The same shift in B, T, NK, DC or CD16 monocytes is not resolvable.
   - There are no wrong-sign calls and no calls on 52 near-zero planted pairs. In one spike-in, a strong neutrophil
     shift leaked into 3 calls in other types (CD8 T, CD14 monocytes, DC).
-- **Reading.** The null is informative for neutrophils and CD14 monocytes: no innate-program difference of +0.3
-  between MDR and DS.
+- **Reading.** The null is informative for neutrophils and CD14 monocytes: no difference of the planted size (+0.3
+  IFN-γ) between MDR and DS; other programs were not planted.
 - **Lowering the level adds little power** (reruns of frozen v5 with joint fractions, 2026-11-25; v5f was not
   rerun at lower levels).
   - At 0.80 there are still 0 calls on PTB, and held-out power gains only +0.02 (+0.055 at 0.67).

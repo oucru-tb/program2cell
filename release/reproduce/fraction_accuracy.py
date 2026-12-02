@@ -68,7 +68,7 @@ def summary():
     out = pd.concat({"RMSE": tab["rmse"][cols], "per-type r": tab["r_type"][cols]}, axis=1)
     out.columns = ["%s %s" % (name[m], k) for k, m in out.columns]
     out.loc["Mean (13 datasets)"] = out.mean()
-    out = out.round(3)
+    out = out.round(4)
     out.to_csv(os.path.join(OUT, "summary.csv"))
     best = (tab["rmse"][["palm_lite", "instaprism", "cibersort", "reallocation"]].idxmin(axis=1).value_counts())
     txt = ("Fraction accuracy, held-out splits 30-39 (dataset means; BayesPrism on 5 datasets only)\n\n%s\n\n"

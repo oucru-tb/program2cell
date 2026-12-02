@@ -13,6 +13,7 @@ assert head in s
 s = s.replace(head, """definitions are in the code (`program2cell.deconvolution`, `program2cell.bayes`) and `user_guide.md`; this
 file is the explanation. Every number, with the script that produces it, is in `results.md`.*""")
 s = s.replace("\n(`methods_cut_model.md`).", "")
+s = s.replace("`methods_cut_model.md` section 3", "supplementary note 1 of the paper")
 s = s.replace("(splits 50–59, 2026-11-30; `association_results.md`)", "(splits 50–59, 2026-11-30; `results.md` section 6)")
 s = s.replace("(`ptb_sensitivity_2026-11-25.md`)", "(`results.md` section 10)")
 s = s.replace("`runtime_convergence_2026-12-01.md`", "`results.md` sections 8-9")
