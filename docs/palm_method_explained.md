@@ -306,19 +306,22 @@ spillover machinery more than the programs. For blood, Kang's recall is the real
 **Held-out v5 (splits 30–39, 13 datasets, run once; heldout_v5_results.md):**
 - Reported form (v5f, PALM-lite fractions): the ranges covered the truth on every dataset (0.871–1.000; mean
   0.960), false calls on unchanged pairs averaged 2.1%, and responder AUROC was 0.815. (Frozen joint-fit rows:
-  0.897–1.000, mean 0.967, false calls 2.3%; shown in the supplement.)
-- v5 vs v2: power +0.047 [+0.010, +0.097] at equal safety (coverage −0.009, false calls +0.003). The gain is in
+  0.897–1.000, mean 0.967, false calls 2.2%; supplementary table 5.)
+- v5 vs v2 (the pre-registered held-out comparison, on the frozen joint-fraction rows): power +0.047
+  [+0.010, +0.097] at equal safety (coverage −0.009, false calls +0.003). The gain is in
   blood (PBMC power +0.084); cell lines are unchanged.
-- Power is uneven: McFarland trametinib 0.77, Tahoe trametinib 0.79, Kang 0.29, Parse 0–0.30, two weak drugs 0.
+- Power on the known program is uneven (v5f, own threshold): McFarland trametinib 1.00, Tahoe trametinib 0.94,
+  McFarland idasanutlin 0.90, Tahoe RMC-6236 0.73, Tahoe encorafenib 0.50, Kang 0.48, Tahoe gemcitabine 0 (Parse
+  and Zhang have no known program).
 
 **PALM vs current practice (same splits):**
 
 | Pipeline | Coverage | False calls on unchanged pairs | Power |
 |---|---|---|---|
 | **PALM (v5f)** | **0.960** | **0.021** | 0.65 |
-| InstaPrism + score + t-test | 0.407 | 0.538 | 0.963 |
-| CIBERSORT + score + t-test | 0.422 | 0.526 | 0.963 |
-| Bulk score, no deconvolution | 0.372 | 0.582 | 0.963 |
+| InstaPrism + score + t-test | 0.407 | 0.538 | 0.955 |
+| CIBERSORT + score + t-test | 0.422 | 0.526 | 0.955 |
+| Bulk score, no deconvolution | 0.372 | 0.582 | 0.955 |
 | TOAST + ULM | – | 0.095 | 0.67 |
 | TCA + ULM | – | 0.142 | 0.58 |
 | bMIND + ULM | – | 0.260 | 0.83 |
@@ -333,7 +336,7 @@ false-call rate without an oracle.
 
 **BayesPrism** (run on 5 datasets with the same inputs as InstaPrism, 50 held-out splits;
 `benchmarks/dev/bayesprism_ed5.txt`) is interchangeable with InstaPrism for program effects: effect r 0.853 vs
-0.852, matched-rate power 0.65 vs 0.66, at about 30 times the run time. PALM leads it by +0.21 [+0.11, +0.31] at
+0.852, matched-rate power 0.65 vs 0.66, at about 20 times the run time (median 21 min vs 1 min per run). PALM leads it by +0.21 [+0.11, +0.31] at
 the matched rate.
 
 **Non-calls carry information** (post-hoc, `noncall_informative.py`). A pair without a call is either "no change
@@ -341,19 +344,20 @@ of 0.2 or more" (its whole range lies inside ±0.2) or "undetermined". Three qua
 out a change of 0.2 or more, and these are wrong 0.2% of the time; most true changes PALM misses come back as
 "undetermined", not as "no change".
 
-Current practice calls a change in about half of the cell types that did not change (31–36% in blood, 68–84% in
-cell lines); its power is high because it calls nearly everything. The PALM module turns any pipeline's fractions
-into calibrated effects (InstaPrism or CIBERSORT fractions + PALM: false calls 0.015–0.026). The cell-type-specific
-DE tools (rows TOAST to ENIGMA, all 13 datasets, power on the known program; added 2026-11-27) make 4–23 times more
-false calls than PALM; against TOAST and TCA, PALM's power is not lower (differences −0.03 and +0.06, both CIs include
-0), and bMIND and ENIGMA gain power only by calling most pairs (responder AUROC 0.48 and 0.40 vs PALM 0.80).
+Current practice calls a change in about half of the cell types that did not change (InstaPrism, CIBERSORT and bulk score: 31–36% in
+blood, 78–84% in cell lines); its power is high because it calls nearly everything. The PALM module turns any pipeline's fractions
+into calibrated effects (InstaPrism or CIBERSORT fractions + PALM: false calls 0.015–0.026; supplementary table 1b). The cell-type-specific
+DE tools (rows TOAST to ENIGMA, all 13 datasets, power on the known program; added 2026-11-27) make 4–24 times more
+false calls than PALM. PALM's power equals TOAST's (−0.02 [−0.10, +0.07]) and is above TCA's (+0.08 [+0.00,
++0.16]); bMIND and ENIGMA have more power (+0.18, +0.28) only by calling many pairs (responder AUROC 0.48 and 0.40
+vs PALM 0.82; supplementary table 1b).
 
 **Real bulk, COMBAT sepsis vs healthy (125 whole-blood samples, truth from the same people's single-cell data):**
 coverage 0.93–0.98 in every setting; PALM makes 1–2 calls of 49 per split, with 0.1–0.7 of them on unchanged
 pairs, and its estimates track the truth best (within-program r 0.50–0.62). The other workflows on the same real
 bulk (BH q < 0.1, platform-corrected bulk): TOAST 3, TCA 8, ENIGMA 16, bMIND 24, BayesPrism + t-test 35 and
 InstaPrism + t-test 38 calls per split, most of them on unchanged pairs (InstaPrism 29 of 38) and up to 15 with
-the wrong sign. The standard workflow also finds more true changes than PALM (3–4 vs 1 per split), at about 7–9
+the wrong sign. The standard workflow also finds more true changes than PALM (3–4 vs 1 per split), at about 7–8
 false calls per true one. TOAST and TCA could not run on raw bulk at all (`comparison_reanalysis_2026-11-26.md`).
 
 *The finding.* The other workflows report an interferon (JAK-STAT) increase in nearly every circulating immune

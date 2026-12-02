@@ -84,11 +84,11 @@ from the main text in one clause.
 | False calls on unchanged pairs, 13 datasets, PALM vs 8 pipelines | PALM 0.021 (v5f; frozen joint rows 0.022); TOAST 0.095, TCA 0.14, bMIND 0.26, NNLS 0.42, CIBERSORT 0.53, InstaPrism 0.54, ENIGMA 0.51, bulk score 0.58 | Fig. 2a |
 | Power at a matched false-call rate (0.022, oracle threshold for every pipeline) | PALM 0.68 (v5f), highest; CIBERSORT 0.64 (tie, +0.04 [−0.03, +0.13]); others 0.35–0.54 (PALM +0.14 to +0.34); BayesPrism 0.65 on its 5 datasets, PALM +0.21 [+0.11, +0.31] | Fig. 2b |
 | Coverage of the 90% interval, per dataset | 0.871–1.000, mean 0.960 (v5f; current practice t-test intervals 0.26–0.42) | Fig. 2c |
-| Real whole-blood bulk (COMBAT): the interferon finding | practice tools call JAK-STAT up in 6-7 PBMC types, truth ~0; PALM does not; CD14 monocyte NF-kB down called only by PALM (TNFa up also by InstaPrism/BayesPrism + t-test); calls per study PALM 1.8 (0.7 on unchanged pairs) vs TOAST 3.0, TCA 8.3, ENIGMA 15.9, bMIND 23.9, BayesPrism + t-test 34.9, InstaPrism + t-test 38.0 | Fig. 2d–e (headline; e = per-pair dot matrix: interferon calls in every type vs CD14 monocyte changes) |
+| Real whole-blood bulk (COMBAT): the interferon finding | practice tools call JAK-STAT up in 6-7 PBMC types, truth ~0; PALM does not; CD14 monocyte NF-kB down called mainly by PALM (50% vs 10% for InstaPrism/BayesPrism + t-test; TNFa up also by them, 100%); calls per split PALM 1.8 (0.7 on unchanged pairs) vs TOAST 3.0, TCA 8.3, ENIGMA 15.9, bMIND 23.9, BayesPrism + t-test 34.9, InstaPrism + t-test 38.0 | Fig. 2d–e (headline; e = per-pair dot matrix: interferon calls in every type vs CD14 monocyte changes) |
 | Informative non-calls | 75% of non-calls rule out a change ≥ 0.2 (0.2% wrong) | one sentence; ED 6 |
 | Responder ranking (AUROC on the known program) | PALM 0.815 (v5f), highest of 9 (InstaPrism 0.78, TCA 0.65, bMIND 0.48, ENIGMA 0.40) | text |
 | Association with a sample variable (held-out 50-59) | false associations 0.66–0.75 (InstaPrism + correlation) -> 0.12–0.19, ranking kept; both pre-registered rules pass | one sentence, ED 4 |
-| Fraction accuracy | PALM-lite fractions vs truth (recompute per dataset for ST 3; the joint-fit claim is dropped) | one clause, ST |
+| Fraction accuracy | PALM-lite comparable to InstaPrism/CIBERSORT (best on 3/13; mean RMSE 0.070 vs 0.060); joint-fit claim dropped | one clause, ST 3 |
 | Held-out protocol | method frozen before held-out splits; decision rules pre-registered; v4 failed and was not adopted | text + Methods |
 
 ### 4.2 Extended Data and Supplementary
@@ -97,12 +97,12 @@ from the main text in one clause.
 |---|---|---|
 | ED 1 | false-call rate per dataset × pipeline (heatmap) | breadth |
 | ED 2 | PTB spike-in: what a 148 vs 148 whole-blood design can resolve (neutrophils, CD14 monocytes only) | application limit |
-| ED 3 | power: (a) at each pipeline's own threshold (PALM 0.63 vs 0.84–0.96 for score pipelines); (b, c) at matched rates 0.05 and 0.10 (lead narrows; CIBERSORT + score ahead at 0.10, 0.79 vs 0.71) | PALM not best |
+| ED 3 | power: (a) at each pipeline's own threshold (PALM 0.65 vs 0.84–0.96 for score pipelines); (b, c) at matched rates 0.05 and 0.10 (lead narrows; CIBERSORT + score ahead at 0.10, 0.79 vs 0.72) | PALM not best |
 | ED 4 | association section: false-call rate per arm, per split, 5 rows | BC display limit |
 | ST 1 | full held-out table per dataset (coverage, false calls, power, AUROC, r) | breadth |
 | ST 2 | association: absolute numbers (PALM false-call rate 0.12–0.20, above 0.1; coverage 0.76–0.87; power −0.27 pooled; sc pseudo-bulk row fails H2) | weaker |
-| ST 3 | fraction accuracy per dataset (McFarland: InstaPrism slightly better) | mixed |
-| ST 4 | runtime and scaling: PALM v5f 148 / 405 / 881 / 2562 s at N = 50 / 150 / 300 / 1000 (~2.5 s per sample); TOAST/TCA ~10 s; bMIND/ENIGMA 4–9 min at N = 1000; InstaPrism ~1 min; BayesPrism ~24 min per split (4 cores; ~30x InstaPrism) | supporting |
+| ST 3 | fraction accuracy per dataset: PALM-lite lowest error on 3/13 (Kang, Zhang, Tahoe gem), InstaPrism 7, CIBERSORT 3; mean RMSE 0.070 vs InstaPrism 0.060; claim = comparable, not better | mixed |
+| ST 4 | runtime and scaling: PALM v5f 148 / 405 / 881 / 2562 s at N = 50 / 150 / 300 / 1000 (~2.5 s per sample); TOAST/TCA ~10 s; bMIND/ENIGMA 4–9 min at N = 1000; InstaPrism ~1 min; BayesPrism median 21 min per held-out run (4 cores; ~22x InstaPrism), CIBERSORT 13 s | supporting |
 | ST 5 | v5 with joint fractions vs v5f on Kang, Zhang, McFarland (the frozen rows; post-hoc engine change) | transparency |
 | ED 5 | BayesPrism vs InstaPrism (same model; 50 held-out splits + COMBAT): effect r 0.853 vs 0.852, matched-rate power 0.65 vs 0.66, COMBAT 34.9 vs 38.0 calls; t-test false calls 0.65 vs 0.64, with the PALM module 0.026 vs 0.027; interchangeable (`benchmarks/dev/bayesprism_ed5.txt`) | reviewer pre-emption |
 | ED 6 | informative non-calls per dataset (share of non-calls ruling out a change ≥ 0.2; wrong 0-2.1%) | supporting |

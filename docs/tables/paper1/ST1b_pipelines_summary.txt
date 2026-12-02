@@ -1,0 +1,28 @@
+Held-out 30-39, per pipeline (dataset means, then mean; BayesPrism on 5 datasets)
+
+                            cov  fpr_null  tpr_t  auroc  fpr_blood  fpr_cell_lines  n_datasets
+kind        method                                                                            
+palm        palm          0.960     0.021  0.650  0.815      0.008           0.035          13
+palm_module bayesprism    0.957     0.026  0.713  0.989      0.015           0.033           5
+            bmind         0.963     0.025  0.686  0.719      0.010           0.042          13
+            cibersort     0.966     0.026  0.654  0.787      0.007           0.048          13
+            enigma        0.961     0.024  0.670  0.719      0.009           0.042          13
+            instaprism    0.968     0.015  0.550  0.815      0.009           0.022          13
+            reallocation  0.962     0.025  0.679  0.719      0.010           0.042          13
+            tca           0.962     0.025  0.679  0.719      0.010           0.042          13
+            toast         0.962     0.025  0.679  0.719      0.010           0.042          13
+practice    bayesprism    0.358     0.646  1.000  1.000      0.395           0.813           5
+            bmind           NaN     0.260  0.827  0.483      0.239           0.285          13
+            cibersort     0.422     0.526  0.955  0.763      0.308           0.780          13
+            enigma          NaN     0.508  0.913  0.398      0.542           0.470          13
+            instaprism    0.407     0.538  0.955  0.781      0.328           0.782          13
+            naive         0.372     0.582  0.955  0.500      0.363           0.838          13
+            reallocation  0.263     0.415  0.841  0.731      0.185           0.683          13
+            tca             NaN     0.142  0.578  0.648      0.129           0.156          13
+            toast           NaN     0.095  0.665  0.756      0.111           0.077          13
+
+PALM minus tool, power on the known program, own thresholds, paired [95% CI]:
+  toast   -0.015 [-0.103, +0.073] (n = 68)
+  tca     +0.078 [+0.003, +0.157] (n = 68)
+  bmind   -0.175 [-0.259, -0.095] (n = 65)
+  enigma  -0.276 [-0.363, -0.195] (n = 61)

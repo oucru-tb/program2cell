@@ -138,7 +138,7 @@ truth, held-out splits 30-39, 7 types x 7 PROGENy programs = 49 pairs. Practice 
 - Standard workflow (added 2026-12-01): deconvolve, then a Welch t-test on per-sample cell-type activity
   (InstaPrism, and BayesPrism with identical inputs). It calls 20-38 of the 49 pairs per split, 15-29 of them on
   unchanged pairs and 12-17 with the wrong sign. It also catches the most true changes (2.5-4.4 per split vs PALM
-  0.4-1.0), but at roughly 7-9 false calls per true one. BayesPrism and InstaPrism agree closely (same model).
+  0.4-1.0), but at roughly 7-8 false calls on unchanged pairs per true one. BayesPrism and InstaPrism agree closely (same model).
 - Recurrent false finding (`combat_story.py`, called in >= half the splits): JAK-STAT (interferon) up in B, CD14/
   CD16 monocytes, CD4/CD8 T, DC and NK by InstaPrism/BayesPrism + t-test (70-100% of splits), bMIND, ENIGMA and
   TOAST, while the same-patient single-cell truth is ~0.02 in every type. PALM's estimate is also +0.11 to +0.15,

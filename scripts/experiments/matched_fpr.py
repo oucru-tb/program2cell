@@ -171,4 +171,9 @@ if __name__ == "__main__":
     if sys.argv[1] == "run":
         run(cl.db._splits(sys.argv[2]) if len(sys.argv) > 2 else range(30, 40))
     else:
-        summary()
+        import contextlib, io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            summary()
+        open(os.path.join(OUT, "summary.txt"), "w", encoding="utf-8").write(buf.getvalue())
+        print(buf.getvalue())
